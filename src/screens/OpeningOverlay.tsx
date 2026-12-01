@@ -18,12 +18,12 @@ const RAINBOW = ['#ff6f9f', '#ffc36a', '#f4ff7a', '#6dffb0', '#5fd6ff', '#9b84ff
 
 /** Everything that differs by rarity lives in this table (N → LR). */
 const TIER = [
-  { charge: 0, caption: null, sub: '', rays: 0, rings: 0, burst: 16, spread: 180, confetti: 0, flash: 0, shake: 0 },
-  { charge: 0, caption: null, sub: '', rays: 0, rings: 1, burst: 24, spread: 210, confetti: 0, flash: 0, shake: 0 },
-  { charge: 650, caption: 'SUPER', sub: 'きらめきの予感', rays: 1, rings: 2, burst: 34, spread: 250, confetti: 0, flash: 0.35, shake: 0 },
-  { charge: 1000, caption: 'GOLDEN', sub: '輝きの予感', rays: 2, rings: 2, burst: 48, spread: 320, confetti: 36, flash: 0.75, shake: 0 },
-  { charge: 1500, caption: 'ULTRA', sub: '奇跡の予感', rays: 3, rings: 3, burst: 64, spread: 380, confetti: 60, flash: 0.9, shake: 10 },
-  { charge: 2100, caption: 'LEGEND', sub: '伝説の出会い', rays: 4, rings: 4, burst: 84, spread: 440, confetti: 90, flash: 1, shake: 16 },
+  { charge: 0, rays: 0, rings: 0, burst: 16, spread: 180, confetti: 0, flash: 0, shake: 0 },
+  { charge: 0, rays: 0, rings: 1, burst: 24, spread: 210, confetti: 0, flash: 0, shake: 0 },
+  { charge: 650, rays: 1, rings: 2, burst: 34, spread: 250, confetti: 0, flash: 0.35, shake: 0 },
+  { charge: 1000, rays: 2, rings: 2, burst: 48, spread: 320, confetti: 36, flash: 0.75, shake: 0 },
+  { charge: 1500, rays: 3, rings: 3, burst: 64, spread: 380, confetti: 60, flash: 0.9, shake: 10 },
+  { charge: 2100, rays: 4, rings: 4, burst: 84, spread: 440, confetti: 90, flash: 1, shake: 16 },
 ] as const;
 
 const colorsFor = (r: number) => (r >= 4 ? RAINBOW : [RARITY_INFO[r].color, '#ffffff']);
@@ -469,34 +469,6 @@ export function OpeningOverlay({ result, auto = false }: { result: PullResult; a
         {showFx && <Burst r={best} keyId={burstKey} />}
         {showFx && tier.confetti > 0 && <Confetti r={best} keyId={burstKey} />}
 
-        {/* pre-reveal caption for SR+ */}
-        <AnimatePresence>
-          {!ten && charging && tier.caption && (
-            <motion.div
-              key="cap"
-              className="pointer-events-none absolute left-0 right-0 top-[11%] z-30 pl-[.18em] text-center font-display font-black"
-              initial={{ opacity: 0, scale: 1.4, letterSpacing: '.5em' }}
-              animate={{ opacity: [0, 1, 0.85, 1], scale: 1, letterSpacing: '.18em' }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.7 }}
-              style={{
-                fontSize: best >= 5 ? 'clamp(30px, 9vw, 60px)' : 'clamp(26px, 7.5vw, 50px)',
-                color: best >= 4 ? undefined : info.color,
-                background: best >= 5 ? 'linear-gradient(100deg,#e8fff9,#fff0c4 30%,#ffd9fb 60%,#c9f6ff)' : best >= 4 ? `linear-gradient(90deg,${RAINBOW.join(',')})` : undefined,
-                WebkitBackgroundClip: best >= 4 ? 'text' : undefined,
-                backgroundClip: best >= 4 ? 'text' : undefined,
-                WebkitTextFillColor: best >= 4 ? 'transparent' : undefined,
-                textShadow: best >= 4 ? undefined : `0 0 24px ${info.glow}`,
-                filter: best >= 4 ? `drop-shadow(0 0 18px ${info.glow})` : undefined,
-              }}
-            >
-              {tier.caption}
-              <div className="mt-1 font-serif text-base tracking-[.4em]" style={{ WebkitTextFillColor: '#fff7e0', color: '#fff7e0' }}>
-                {tier.sub}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
         {/* flash on reveal (SR purple tint, SSR+ white) */}
         {showFx && tier.flash > 0 && (
           <motion.div

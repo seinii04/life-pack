@@ -64,11 +64,13 @@ try {
   await setSave(page, save);
   await page.goto(`${BASE}#/shop`, { waitUntil: 'networkidle' });
   await page.reload({ waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: '150pt' }).click();
+  await page.getByRole('button', { name: /^10連開封を150ptで解放$/ }).click();
   check('10-pull unlock deducts 150pt', (await points(page)) === 850);
-  await page.getByRole('button', { name: '100pt' }).first().click();
+  const mammals = page.getByRole('button', { name: /^哺乳類パックを\d+ptで解放$/ });
+  const cost = Number((await mammals.getAttribute('aria-label')).match(/(\d+)pt/)[1]);
+  await mammals.click();
   await page.getByRole('button', { name: '交換する' }).click();
-  check('class pack unlock deducts 100pt', (await points(page)) === 750);
+  check(`pack unlock deducts its price (${cost}pt)`, (await points(page)) === 850 - cost);
 
   // 10-pull
   await page.goto(`${BASE}#/gacha`);

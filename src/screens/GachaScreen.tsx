@@ -189,7 +189,7 @@ export function GachaScreen() {
           disabled={g.save.points < unlockTarget.cost}
           onClose={() => setUnlockTarget(null)}
           onOk={() => {
-            const err = store.unlockPack(unlockTarget.key as PackKey, unlockTarget.cost);
+            const err = store.unlockPack(unlockTarget.key as PackKey);
             if (err) store.toast({ title: 'エラー', body: err, tone: 'error' });
             else {
               play('unlock');
@@ -233,7 +233,7 @@ function RatesModal({ packKey }: { packKey: PackKey }) {
   return (
     <Modal title={`排出率 — ${PACK_LABEL[packKey]}パック`} onClose={() => ui.set({ ratesOpen: false })}>
       <p className="text-xs leading-relaxed text-mist">
-        はじめにレアリティを下の確率で決め、そのレアリティの生き物から1種類を等確率で選びます。このパックに存在しないレアリティがある場合は、残りのレアリティの基本確率の比率で配分し直した実際の確率を表示しています。
+        はじめにレアリティを下の確率で決め、そのレアリティの生き物から1種類を等確率で選びます。各パックの確率は、全生き物パックの基本確率（N50%・R30%・SR12%・SSR6%・UR1.5%・LR0.5%）を、そのパックに含まれるレアリティの割合に応じて調整したもので、表示しているのが実際の抽選確率です。レアな生き物が多いパックほど高レアリティが出やすく、解放ポイントも高くなります。
       </p>
       <table className="mt-4 w-full text-sm">
         <thead className="text-left text-[13px] text-mist">

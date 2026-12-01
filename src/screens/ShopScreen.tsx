@@ -50,7 +50,7 @@ export default function ShopScreen() {
       body: <p>{p.cost}pt を使って {p.name}パック（{p.key === 'all' ? ds.species.length : ds.species.filter((s) => s.packs.includes(p.key)).length}種）を永久に解放します。</p>,
       disabled: pts < p.cost,
       ok: () => {
-        const err = store.unlockPack(p.key, p.cost);
+        const err = store.unlockPack(p.key);
         if (err) fail(err);
         else { play('unlock'); store.toast({ title: 'パック解放', body: `${p.name}パックを解放しました`, tone: 'info' }); }
       },
@@ -87,7 +87,7 @@ export default function ShopScreen() {
     });
   };
 
-  const locked = ds.packs.filter((p) => p.kind !== 'base');
+  const locked = ds.packs.filter((p) => p.kind !== 'base').sort((a, b) => a.cost - b.cost);
 
   return (
     <div className="px-4 pb-10 pt-5 md:px-8">
@@ -113,7 +113,7 @@ export default function ShopScreen() {
         {g.save.multi10 ? (
           <span className="rounded-full bg-gold/15 px-3 py-1.5 text-xs text-gold-bright">解放済み</span>
         ) : (
-          <button className="btn-gold rounded-full px-4 py-2 text-sm" disabled={pts < COST.multi10} onClick={() => {
+          <button className="btn-gold rounded-full px-4 py-2 text-sm" aria-label={`10連開封を${COST.multi10}ptで解放`} disabled={pts < COST.multi10} onClick={() => {
             const err = store.unlockMulti10();
             if (err) fail(err);
             else { play('unlock'); store.toast({ title: '機能解放', body: '10連開封が使えるようになりました', tone: 'info' }); }
@@ -123,7 +123,7 @@ export default function ShopScreen() {
         )}
       </div>
 
-      <SectionTitle en="PACKS" ja="パックの解放" sub="一度解放したパックはずっと無料で開封できます。" />
+      <SectionTitle en="PACKS" ja="パックの解放" sub="一度解放したパックはずっと無料で開封できます。レアな生き物が出やすいパックほど解放ポイントが高くなります。" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {locked.map((p) => {
           const un = g.isUnlocked(p.key);
@@ -132,11 +132,11 @@ export default function ShopScreen() {
               <PackArt meta={p} hero={byId.get(p.hero)} locked={!un} className="w-12 flex-none" />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-serif text-sm font-bold">{p.name}</div>
-                <div className="text-[12.5px] text-mist">{p.kind === 'class' ? '分類パック' : '特別パック'}</div>
+                <div className="text-[12.5px] text-mist">SSR以上 {(store.pool(p.key).rates.slice(3).reduce((a, b) => a + b, 0) * 100).toFixed(1)}%</div>
                 {un ? (
                   <button className="mt-1 text-xs text-gold-bright" onClick={() => { store.selectPack(p.key); ui.navigate('gacha'); }}>開封する ›</button>
                 ) : (
-                  <button className="btn-gold mt-1 rounded-full px-3 py-1 text-xs" disabled={pts < p.cost} onClick={() => unlockPack(p)}>{p.cost}pt</button>
+                  <button className="btn-gold mt-1 rounded-full px-3 py-1 text-xs" aria-label={`${p.name}パックを${p.cost}ptで解放`} disabled={pts < p.cost} onClick={() => unlockPack(p)}>{p.cost}pt</button>
                 )}
               </div>
             </div>

@@ -8,8 +8,6 @@ export const EARN = {
 };
 
 export const COST = {
-  classPack: 100,
-  specialPack: 200,
   multi10: 150,
 };
 

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Dataset, PackKey } from '../data/types';
-import { buildPool, drawFromPool, drawTier, packSpecies, specialPool } from '../game/gacha';
+import { buildPool, drawFromPool, drawTier, expectedValue, packCost, packPool, packSpecies, specialPool, tierCounts } from '../game/gacha';
 import { BASE_RATES } from '../game/rarity';
 import { COST, EARN, PICK_COST, SPECIAL_DRAWS } from '../game/economy';
 import { store } from '../store/gameStore';
@@ -57,24 +57,37 @@ describe('dataset integrity', () => {
 });
 
 describe('draw logic', () => {
-  it('rates sum to 1 for every pack and equal renormalised base rates', () => {
+  it('pack rates sum to 1 and follow the documented composition formula', () => {
+    const ref = tierCounts(ds.species);
+    const G = ds.species.length;
     for (const key of PACKS) {
-      const pool = buildPool(packSpecies(ds.species, key));
-      const sum = pool.rates.reduce((a, b) => a + b, 0);
-      expect(sum).toBeCloseTo(1, 10);
-      const present = BASE_RATES.map((w, i) => (pool.tiers[i].length ? w : 0));
-      const tot = present.reduce((a, b) => a + b, 0);
-      pool.rates.forEach((r, i) => expect(r).toBeCloseTo(present[i] / tot, 12));
+      const pool = packPool(ds.species, key);
+      expect(pool.rates.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
+      const n = pool.size;
+      const w = BASE_RATES.map((b, i) => (pool.tiers[i].length ? b * Math.sqrt(pool.tiers[i].length / n / (ref[i] / G)) : 0));
+      const tot = w.reduce((a, b) => a + b, 0);
+      pool.rates.forEach((r, i) => expect(r, `${key} tier ${i}`).toBeCloseTo(w[i] / tot, 12));
+      pool.rates.forEach((r, i) => { if (!pool.tiers[i].length) expect(r).toBe(0); });
     }
   });
   it('the all-species pack uses exactly the advertised base rates', () => {
-    const pool = buildPool(ds.species);
-    expect(pool.rates.map((r) => +(r * 100).toFixed(4))).toEqual(BASE_RATES);
+    expect(packPool(ds.species, 'all').rates.map((r) => +(r * 100).toFixed(4))).toEqual(BASE_RATES);
+    expect(buildPool(ds.species).rates.map((r) => +(r * 100).toFixed(4))).toEqual(BASE_RATES);
+  });
+  it('packs with rarer yields cost more (price follows expected rarity)', () => {
+    const keys = PACKS.filter((k) => k !== 'all');
+    const ev = (k: PackKey) => expectedValue(packPool(ds.species, k));
+    for (const a of keys) for (const b of keys) if (ev(a) > ev(b)) expect(packCost(ds.species, a), `${a} vs ${b}`).toBeGreaterThanOrEqual(packCost(ds.species, b));
+    expect(packCost(ds.species, 'rare')).toBeGreaterThan(packCost(ds.species, 'japan'));
+    expect(packCost(ds.species, 'all')).toBe(0);
+    const ssr = (k: PackKey) => packPool(ds.species, k).rates.slice(3).reduce((x, y) => x + y, 0);
+    expect(ssr('rare')).toBeGreaterThan(ssr('all'));
+    expect(ssr('deepsea')).toBeGreaterThan(ssr('all'));
   });
   it('observed tier frequencies match the displayed rates (200k draws, 5σ)', () => {
     const rng = mulberry32(42);
-    for (const key of ['all', 'deepsea', 'polar'] as PackKey[]) {
-      const pool = buildPool(packSpecies(ds.species, key));
+    for (const key of ['all', 'deepsea', 'polar', 'rare'] as PackKey[]) {
+      const pool = packPool(ds.species, key);
       const N = 200_000;
       const counts = [0, 0, 0, 0, 0, 0];
       for (let i = 0; i < N; i++) counts[drawTier(pool, rng)]++;
@@ -87,7 +100,7 @@ describe('draw logic', () => {
   it('a pack only ever yields its own species', () => {
     const rng = mulberry32(7);
     for (const key of PACKS) {
-      const pool = buildPool(packSpecies(ds.species, key));
+      const pool = packPool(ds.species, key);
       for (let i = 0; i < 3000; i++) {
         const s = drawFromPool(pool, rng)!;
         if (key !== 'all') expect(s.packs).toContain(key);
@@ -145,11 +158,13 @@ describe('game store', () => {
 
   it('locked packs cannot be pulled; unlocking costs exactly the price', () => {
     expect(store.pull('mammals', 1)).toBeNull();
-    store.save.points = 99;
-    expect(store.unlockPack('mammals', COST.classPack)).toBe('ポイントが足りません');
+    const cost = store.ds!.packs.find((p) => p.key === 'mammals')!.cost;
+    expect(cost).toBe(packCost(ds.species, 'mammals'));
+    store.save.points = cost - 1;
+    expect(store.unlockPack('mammals')).toBe('ポイントが足りません');
     expect(store.save.unlocked).not.toContain('mammals');
-    store.save.points = 120;
-    expect(store.unlockPack('mammals', COST.classPack)).toBeNull();
+    store.save.points = cost + 20;
+    expect(store.unlockPack('mammals')).toBeNull();
     expect(store.save.points).toBe(20);
     const r = store.pull('mammals', 1)!;
     expect(r.cards[0].species.g).toBe('mammals');

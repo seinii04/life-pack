@@ -2,7 +2,7 @@
 // so reloading in the middle of an opening animation never loses a card or points.
 import { useSyncExternalStore } from 'react';
 import type { Dataset, PackKey, Species } from '../data/types';
-import { buildPool, drawFromPool, packSpecies, specialPool, type DrawKind, type Pool } from '../game/gacha';
+import { buildPool, drawFromPool, packCost, packPool, specialPool, type DrawKind, type Pool } from '../game/gacha';
 import { COST, EARN, PICK_COST, SPECIAL_DRAWS } from '../game/economy';
 import { buildAchievements, buildContext, type AchievementDef } from '../game/achievements';
 import {
@@ -56,6 +56,8 @@ class GameStore {
   }
 
   setDataset(ds: Dataset) {
+    // unlock prices are derived from each pack's actual odds (see packCost)
+    ds = { ...ds, packs: ds.packs.map((p) => ({ ...p, cost: packCost(ds.species, p.key) })) };
     this.ds = ds;
     this.achievements = buildAchievements(ds);
     this.setIndex.clear();
@@ -74,7 +76,7 @@ class GameStore {
   pool(pack: PackKey): Pool {
     let p = this.pools.get(pack);
     if (!p && this.ds) {
-      p = buildPool(packSpecies(this.ds.species, pack));
+      p = packPool(this.ds.species, pack);
       this.pools.set(pack, p);
     }
     return p ?? buildPool([]);
@@ -161,8 +163,10 @@ class GameStore {
     return this.finish('all', 'pick', cards, pts);
   }
 
-  unlockPack(pack: PackKey, cost: number): string | null {
+  unlockPack(pack: PackKey): string | null {
     if (this.isUnlocked(pack)) return null;
+    const cost = this.ds?.packs.find((p) => p.key === pack)?.cost;
+    if (cost === undefined) return 'パックが見つかりません';
     if (this.save.points < cost) return 'ポイントが足りません';
     this.save.points -= cost;
     this.save.spent += cost;

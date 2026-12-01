@@ -129,8 +129,16 @@ export default function CardDetail({ id }: { id: number }) {
 
           {d && (
             <>
-              <Section title="解説" note={d.wiki ? <>出典：<a className="underline" href={d.wiki.url} target="_blank" rel="noopener noreferrer">Wikipedia{d.wiki.lang === 'ja' ? '日本語版' : '英語版'}「{d.wiki.title}」</a>（CC BY-SA 4.0）より抜粋。{d.wiki.lang === 'en' && '日本語版の記事がないため英語版を表示しています。'}</> : '解説文の出典となる記事が見つかりませんでした。'}>
-                <Prose text={d.summary} fallback="解説文は見つかりませんでした。" />
+              <Section title="解説" note={d.wiki ? <>出典：<a className="underline" href={d.wiki.url} target="_blank" rel="noopener noreferrer">Wikipedia{d.wiki.lang === 'ja' ? '日本語版' : '英語版'}「{d.wiki.title}」</a>（CC BY-SA 4.0）より抜粋。{d.wiki.lang === 'en' && '英文は英語版の記事の冒頭です。'}</> : '解説文の出典となる記事が見つかりませんでした。'}>
+                {d.dataText && (
+                  <div className={d.summary ? 'mb-3' : ''}>
+                    <Prose text={d.dataText} />
+                    <p className="mt-1 text-[12px] text-mist/90">※学名で確認できる日本語版Wikipediaの記事が見つからなかったため、iNaturalistの分類・観察記録とIUCNの評価から作成しています。</p>
+                  </div>
+                )}
+                {d.summary ? (
+                  d.wiki?.lang === 'en' ? <p lang="en" className="font-latin text-[15px] italic leading-relaxed text-parchment/90">{d.summary}</p> : <Prose text={d.summary} />
+                ) : !d.dataText && <Prose text={null} fallback="解説文は見つかりませんでした。" />}
               </Section>
 
               <Section title="基本データ" note="体長・体重・寿命・食性・生息環境は Wikidata（CC0）の登録値です。記事に該当節がある項目は Wikipedia から抜粋しています。登録がない項目は「不明」と表示します。">

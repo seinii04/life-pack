@@ -1,0 +1,40 @@
+(node:1569) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[wikipedia-ja] title lookup by Japanese / scientific name, verified by scientific name
+  species without ja article: 1595, titles to try: 3187
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%AA% — retry in 45000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%81% — retry in 55000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%B7% — retry in 52000ms
+  ja.wikipedia.org wikitext batch 5/64
+  ja.wikipedia.org wikitext batch 10/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A2% — retry in 36000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%88% — retry in 52000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%A8% — retry in 52000ms
+  ja.wikipedia.org wikitext batch 15/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%8B% — retry in 40000ms
+  ja.wikipedia.org wikitext batch 20/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%99% — retry in 52000ms
+  ja.wikipedia.org wikitext batch 25/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A4% — retry in 28000ms
+  ja.wikipedia.org wikitext batch 30/64
+  ja.wikipedia.org wikitext batch 35/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%8F% — retry in 32000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%AA% — retry in 52000ms
+  ja.wikipedia.org wikitext batch 40/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%B9% — retry in 40000ms
+  ja.wikipedia.org wikitext batch 45/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%9B% — retry in 52000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%9B% — retry in 52000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Myctophum% — retry in 51000ms
+  ja.wikipedia.org wikitext batch 50/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Lampanyctu — retry in 52000ms
+  ja.wikipedia.org wikitext batch 55/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A2% — retry in 40000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%BB% — retry in 56000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%AD% — retry in 52000ms
+  ja.wikipedia.org wikitext batch 60/64
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Lucanus%20 — retry in 52000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Chlorocebu — retry in 52000ms
+  verified ja articles found: 161
+  → saved stage-wikipedia-ja.json
+  (wikipedia-ja: 1249s, http {"network":85,"cached":0,"retries":21,"failed":0})

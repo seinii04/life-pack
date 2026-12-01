@@ -310,7 +310,7 @@ async function batchWikitext(host, titles, size = 50) {
       const c = page?.revisions?.[0]?.slots?.main?.content;
       if (c && !/^#(REDIRECT|転送)/i.test(c)) {
         const lead = stripWikitext(c.split(/\n==[^=]/)[0]);
-        out.set(t, { title: page.title, url: `https://${host}/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`, lead, sections: wikitextSections(c) });
+        out.set(t, { title: page.title, url: `https://${host}/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`, lead, sections: wikitextSections(c), raw: c });
       }
     }
   }
@@ -350,7 +350,44 @@ async function stageWikipedia() {
   await save('wikipedia', wiki);
 }
 
-const STAGES = { resolve: stageResolve, candidates: stageCandidates, details: stageDetails, regions: stageRegions, wikidata: stageWikidata, wikipedia: stageWikipedia };
+// ---------------------------------------------------------------- wikipedia (name search)
+// Species whose Wikidata item has no ja.wikipedia sitelink often still have a Japanese article
+// (taxonomic splits/renames break the link). Look them up by Japanese name and by scientific
+// name, and accept an article ONLY if its wikitext contains the species' scientific name.
+async function stageWikipediaJa() {
+  console.log('[wikipedia-ja] title lookup by Japanese / scientific name, verified by scientific name');
+  const cand = await load('candidates');
+  const wiki = await load('wikipedia');
+  const details = await load('details');
+  const missing = cand.filter((c) => wiki[c.taxon.id]?.lang !== 'ja');
+  const titleFor = new Map(); // title -> [ids]
+  for (const c of missing) {
+    const d = details[c.taxon.id];
+    for (const t of [d?.ja ?? c.taxon.ja, d?.name ?? c.taxon.name]) {
+      if (!t) continue;
+      const arr = titleFor.get(t) ?? [];
+      arr.push(c.taxon.id);
+      titleFor.set(t, arr);
+    }
+  }
+  console.log(`  species without ja article: ${missing.length}, titles to try: ${titleFor.size}`);
+  const pages = await batchWikitext('ja.wikipedia.org', [...titleFor.keys()]);
+  const found = {};
+  for (const [title, page] of pages) {
+    for (const id of titleFor.get(title) ?? []) {
+      if (found[id]) continue;
+      const sci = details[id]?.name ?? '';
+      // verification: the raw wikitext must contain this exact binomial
+      if (!sci || !page.raw.includes(sci)) continue;
+      if (page.lead.length <= 10) continue;
+      found[id] = { lang: 'ja', title: page.title, url: page.url, matchedBy: 'name-search', sections: [{ title: '_intro', level: 1, body: page.lead }, ...page.sections] };
+    }
+  }
+  console.log(`  verified ja articles found: ${Object.keys(found).length}`);
+  await save('wikipedia-ja', found);
+}
+
+const STAGES = { resolve: stageResolve, candidates: stageCandidates, details: stageDetails, regions: stageRegions, wikidata: stageWikidata, wikipedia: stageWikipedia, 'wikipedia-ja': stageWikipediaJa };
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(STAGES);
 for (const s of want) {
   if (!STAGES[s]) throw new Error(`unknown stage ${s}`);

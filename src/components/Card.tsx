@@ -108,7 +108,7 @@ function CardImpl({ s, compact = false, tilt = false, className = '', imgSize = 
             <div className="lp-card__sci">{s.sci}</div>
           </div>
           <div className="lp-card__tax">{tax}</div>
-          <p className="lp-card__desc">{s.d ?? '解説文は準備中です。カードをタップすると詳細と出典を確認できます。'}</p>
+          <p className="lp-card__desc">{s.d}</p>
           <div className="lp-card__foot">
             <span className="lp-card__credit">📷 {s.cr} · {licenseShort(s.lic)}</span>
             <span className="lp-card__mark">LIFE PACK</span>

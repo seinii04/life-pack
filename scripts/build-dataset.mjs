@@ -11,6 +11,8 @@ const load = async (n) => JSON.parse(await readFile(`data-cache/stage-${n}.json`
 const [resolve, candidates, details, regions] = await Promise.all(['resolve', 'candidates', 'details', 'regions'].map(load));
 const wikidata = existsSync('data-cache/stage-wikidata.json') ? await load('wikidata') : {};
 const wikipedia = existsSync('data-cache/stage-wikipedia.json') ? await load('wikipedia') : {};
+// verified Japanese articles found by name search (collect.mjs stage "wikipedia-ja")
+const wikipediaJa = existsSync('data-cache/stage-wikipedia-ja.json') ? await load('wikipedia-ja') : {};
 
 const CONTINENTS = ['africa', 'asia', 'europe', 'northAmerica', 'southAmerica', 'oceania'];
 const GROUP_ORDER = ['mammals', 'birds', 'reptiles', 'amphibians', 'fish', 'insects', 'inverts'];
@@ -69,7 +71,7 @@ function sectionText(wiki, re, max) {
   return truncate(parts.map((p) => p.body).join('\n'), max);
 }
 // Card text: prefer a concrete, descriptive sentence over taxonomy boilerplate or meta remarks.
-const META = /(分類される|に属する|属を構成|唯一の種|唯一の現生|一属一種|の総称|この項|本項|本稿|本記事|別名|英名|学名|和名|亜種|シノニム|とも呼ばれ|^なお|^ただし|を参照|については)/;
+const META = /(解説する|記述する|について述べ|^以下|分類される|に属する|属を構成|唯一の種|唯一の現生|一属一種|の総称|この項|本項|本稿|本記事|別名|英名|学名|和名|亜種|シノニム|とも呼ばれ|^なお|^ただし|を参照|については)/;
 function goodSentence(x) { return x.length >= 14 && x.length <= 80 && !META.test(x) && !/[「」]$/.test(x); }
 function shortDesc(wiki) {
   if (!wiki || wiki.lang !== 'ja') return null; // card text must be Japanese; English-only stays in the detail view
@@ -173,7 +175,7 @@ for (const c of candidates) {
   if (deepAnc && !DEEP_SEA_MIXED.includes(deepAnc)) packs.push('deepsea');
   if (rareIds.has(id)) packs.push('rare');
 
-  const wiki = wikipedia[id] ?? null;
+  const wiki = (wikipedia[id]?.lang === 'ja' ? wikipedia[id] : wikipediaJa[id] ?? wikipedia[id]) ?? null;
   const wd = wikidata[id] ?? {};
   const fam = anc(d, 'family');
   species.push({
@@ -216,6 +218,37 @@ CUTS.forEach((share, r) => {
   for (let i = cursor; i < cursor + n && i < byScore.length; i++) byScore[i].r = r;
   cursor += n;
 });
+
+// ------------------------------------------------------------------ data-derived descriptions
+// For species with no Japanese Wikipedia article, card/summary text is composed ONLY from
+// verified records we hold (iNaturalist classification & observation regions, Japan endemism,
+// IUCN status). No facts are added beyond those records; such text is flagged ds: 'data'.
+const NOUN = { mammals: '哺乳類', birds: '鳥類', reptiles: '爬虫類', amphibians: '両生類', fish: '魚類', insects: '昆虫', inverts: '' };
+const REGION_JA = { africa: 'アフリカ', asia: 'アジア', europe: 'ヨーロッパ', northAmerica: '北アメリカ', southAmerica: '南アメリカ', oceania: 'オセアニア', antarctic: '南極・亜南極' };
+const IUCN_SHORT = { CR: '絶滅危惧IA類（CR）', EN: '絶滅危惧IB類（EN）', VU: '絶滅危惧II類（VU）', NT: '準絶滅危惧（NT）', EW: '野生絶滅（EW）' };
+const isJa = (x) => !!x && /[\u3040-\u30ff\u4e00-\u9fff]/.test(x);
+function dataSentences(s) {
+  const noun = NOUN[s.g] || (isJa(s.cls) ? s.cls.replace(/綱$/, '') + 'の仲間' : '無脊椎動物');
+  const tax = [s.ord, s.fam].filter(isJa).join('');
+  const out = [];
+  out.push(tax ? `${tax}に分類される${noun}の一種。` : `${noun}の一種。`);
+  if (s.je) out.push('日本の固有種。');
+  if (s.reg.length >= 4) out.push('世界の広い地域で観察記録がある。');
+  else if (s.reg.length) out.push(`観察記録は主に${s.reg.map((r) => REGION_JA[r]).join('・')}。`);
+  if (s._cons && IUCN_SHORT[s._cons.status]) out.push(`IUCNレッドリストでは${IUCN_SHORT[s._cons.status]}。`);
+  return out;
+}
+let dataDescCount = 0;
+for (const s of species) {
+  if (s.d) continue;
+  const ss = dataSentences(s);
+  let d = '';
+  for (const x of ss) if ((d + x).length <= 78) d += x;
+  s.d = d || ss[0];
+  s.ds = 'data';
+  dataDescCount++;
+}
+report.notes.push(`data-derived card text: ${dataDescCount}`);
 
 // ------------------------------------------------------------------ dex numbers (taxonomic order)
 const rankKey = (s) => [GROUP_ORDER.indexOf(s.g), ...['phylum', 'class', 'order', 'family', 'genus'].map((r) => anc(s._d, r)?.name ?? '~'), s.sci];
@@ -316,6 +349,7 @@ for (const s of species) {
     diet: wd.diet?.slice(0, 4).join('、') ?? sectionText(wiki, /食性|食物|餌/, 120),
     habitat: wd.habitat?.slice(0, 4).join('、') ?? sectionText(wiki, /生息環境|生息地/, 120),
     summary: intro ? (wiki.lang === 'ja' ? truncate(intro, 320) : decode(intro).replace(/\s+/g, ' ').slice(0, 600)) : null,
+    dataText: wiki?.lang === 'ja' ? null : dataSentences(s).join(''),
     ecology: sectionText(wiki, /生態|習性|生活史|繁殖|行動/, 360),
     features: sectionText(wiki, /形態|特徴|形質|外見|身体/, 320),
     distribution: sectionText(wiki, /^分布|分布域|分布と生息/, 220),
@@ -354,6 +388,9 @@ const summary = {
   withJaWiki: stat((s) => s._wiki?.lang === 'ja'),
   withEnWikiOnly: stat((s) => s._wiki?.lang === 'en'),
   withShortDesc: stat((s) => s.d),
+  withWikiDesc: stat((s) => s.d && s.ds !== 'data'),
+  withDataDesc: stat((s) => s.ds === 'data'),
+  jaArticlesByNameSearch: stat((s) => s._wiki?.matchedBy === 'name-search'),
   withLength: stat((s) => fmtQuantity(s._wd.length)),
   withMass: stat((s) => fmtQuantity(s._wd.mass)),
   withLifespan: stat((s) => fmtQuantity(s._wd.lifespan) || fmtQuantity(s._wd.maxLifespan)),

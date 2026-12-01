@@ -31,8 +31,10 @@ export interface Species {
   /** photo credit name + license code */
   cr: string;
   lic: string;
-  /** short description (from Wikipedia) or null */
+  /** short description (Wikipedia, or composed from data when ds === 'data') */
   d: string | null;
+  /** description source: absent = Wikipedia, 'data' = composed from classification/observation/IUCN records */
+  ds?: 'data';
   /** detail shard index */
   sh: number;
   /** Japan endemic flag */
@@ -86,6 +88,8 @@ export interface SpeciesDetail {
   diet: string | null;
   habitat: string | null;
   summary: string | null;
+  /** Japanese text composed from verified records when no Japanese article exists */
+  dataText?: string | null;
   ecology: string | null;
   features: string | null;
   distribution: string | null;

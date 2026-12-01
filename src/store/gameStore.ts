@@ -6,7 +6,7 @@ import { buildPool, drawFromPool, packCost, packPool, specialPool, type DrawKind
 import { COST, EARN, PICK_COST, SPECIAL_DRAWS } from '../game/economy';
 import { buildAchievements, buildContext, type AchievementDef } from '../game/achievements';
 import {
-  HISTORY_LIMIT, exportSave, freshSave, loadSave, normalizeSave, writeSave, type SaveData, type Settings,
+  HISTORY_LIMIT, SHOWCASE_LIMIT, exportSave, freshSave, loadSave, normalizeSave, writeSave, type SaveData, type Settings, type ShowcaseTheme,
 } from './save';
 
 export interface DrawnCard {
@@ -196,6 +196,41 @@ class GameStore {
   toggleFavorite(id: number) {
     const f = this.save.favorites;
     this.save.favorites = f.includes(id) ? f.filter((x) => x !== id) : [...f, id];
+    this.commit();
+  }
+
+  // ---- showcase (cards displayed in cases)
+  inShowcase = (id: number) => this.save.showcase.includes(id);
+
+  addToShowcase(id: number): string | null {
+    if (!this.save.owned[id]) return 'まだ持っていないカードは飾れません';
+    if (this.inShowcase(id)) return null;
+    if (this.save.showcase.length >= SHOWCASE_LIMIT) return `飾れるのは${SHOWCASE_LIMIT}枚までです`;
+    this.save.showcase = [...this.save.showcase, id];
+    this.commit();
+    return null;
+  }
+
+  removeFromShowcase(id: number) {
+    if (!this.inShowcase(id)) return;
+    this.save.showcase = this.save.showcase.filter((x) => x !== id);
+    this.commit();
+  }
+
+  /** move a displayed card by delta positions (clamped to the shelf) */
+  moveInShowcase(id: number, delta: number) {
+    const arr = [...this.save.showcase];
+    const i = arr.indexOf(id);
+    const j = Math.max(0, Math.min(arr.length - 1, i + delta));
+    if (i < 0 || i === j) return;
+    arr.splice(i, 1);
+    arr.splice(j, 0, id);
+    this.save.showcase = arr;
+    this.commit();
+  }
+
+  setShowcaseTheme(theme: ShowcaseTheme) {
+    this.save.showcaseTheme = theme;
     this.commit();
   }
 

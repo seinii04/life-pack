@@ -109,6 +109,16 @@ try {
   await page.waitForTimeout(400);
   const hits = await page.locator('main').getByText(/ライオン|トラ|ヒョウ|ジャガー|ユキヒョウ/).count();
   check('dex search finds Panthera species', hits > 0, `${hits}`);
+  // showcase: put a card in a case from the detail view and see it on the shelf
+  await page.getByRole('textbox', { name: '生き物を検索' }).fill('');
+  await page.getByRole('button', { name: '所持', exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /の詳細$/ }).first().click({ force: true });
+  await page.getByRole('button', { name: /ケースに入れて飾る/ }).click();
+  await page.getByRole('button', { name: '閉じる', exact: true }).first().click();
+  await page.getByRole('button', { name: /^飾り棚/ }).click();
+  await page.locator('.slab').first().waitFor({ timeout: 5000 }).catch(() => {});
+  check('card shown in a display case on the shelf', (await page.locator('.slab').count()) === 1);
   await ctx.close();
 
   // ---------- image failure ----------

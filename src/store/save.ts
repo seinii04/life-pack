@@ -22,6 +22,8 @@ export interface HistoryEntry {
 }
 
 export type AnimMode = 'full' | 'short' | 'off';
+export type ShowcaseTheme = 'wood' | 'velvet' | 'museum';
+export const SHOWCASE_LIMIT = 30;
 
 export interface Settings {
   anim: AnimMode;
@@ -45,6 +47,9 @@ export interface SaveData {
   stats: { pulls: number; byRarity: number[]; specialDraws: number; picks: number };
   settings: Settings;
   selectedPack: PackKey;
+  /** cards displayed in cases on the showcase shelf (ordered species ids) */
+  showcase: number[];
+  showcaseTheme: ShowcaseTheme;
 }
 
 export const HISTORY_LIMIT = 300;
@@ -65,6 +70,8 @@ export function freshSave(): SaveData {
     stats: { pulls: 0, byRarity: [0, 0, 0, 0, 0, 0], specialDraws: 0, picks: 0 },
     settings: { anim: 'full', sfx: true, volume: 0.6, haptics: true },
     selectedPack: 'all',
+    showcase: [],
+    showcaseTheme: 'wood',
   };
 }
 
@@ -113,6 +120,8 @@ export function normalizeSave(raw: unknown): SaveData {
       haptics: r.settings?.haptics ?? true,
     },
     selectedPack: (typeof r.selectedPack === 'string' && unlocked.includes(r.selectedPack as PackKey) ? r.selectedPack : 'all') as PackKey,
+    showcase: Array.isArray(r.showcase) ? [...new Set(r.showcase.filter((x) => Number.isInteger(x) && owned[x]))].slice(0, SHOWCASE_LIMIT) : [],
+    showcaseTheme: r.showcaseTheme === 'velvet' || r.showcaseTheme === 'museum' ? r.showcaseTheme : 'wood',
   };
 }
 

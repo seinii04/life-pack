@@ -6,7 +6,7 @@ import { buildPool, drawFromPool, drawTier, expectedValue, packCost, packPool, p
 import { BASE_RATES } from '../game/rarity';
 import { COST, EARN, PICK_COST, SPECIAL_DRAWS } from '../game/economy';
 import { store } from '../store/gameStore';
-import { loadSave, normalizeSave, SAVE_KEY } from '../store/save';
+import { loadSave, normalizeSave, SAVE_KEY, SHOWCASE_LIMIT } from '../store/save';
 
 const ds: Dataset = JSON.parse(readFileSync('public/data/dataset.json', 'utf8'));
 
@@ -216,6 +216,30 @@ describe('game store', () => {
     expect(reloaded.points).toBe(store.save.points);
     expect(Object.keys(reloaded.owned)).toEqual(Object.keys(store.save.owned));
     expect(JSON.parse(raw).v).toBe(1);
+  });
+
+  it('showcase: only owned cards, no duplicates, limit, reorder, persists', () => {
+    const [a, b, c] = ds.species;
+    expect(store.addToShowcase(a.id)).toMatch(/持っていない/);
+    for (const s of ds.species.slice(0, SHOWCASE_LIMIT + 1)) store.save.owned[s.id] = { c: 1, t: 1 };
+    expect(store.addToShowcase(a.id)).toBeNull();
+    expect(store.addToShowcase(a.id)).toBeNull(); // no duplicate
+    store.addToShowcase(b.id);
+    store.addToShowcase(c.id);
+    expect(store.save.showcase).toEqual([a.id, b.id, c.id]);
+    store.moveInShowcase(c.id, -1);
+    expect(store.save.showcase).toEqual([a.id, c.id, b.id]);
+    store.moveInShowcase(a.id, -5); // clamped, no change
+    expect(store.save.showcase[0]).toBe(a.id);
+    store.removeFromShowcase(c.id);
+    expect(store.save.showcase).toEqual([a.id, b.id]);
+    for (const s of ds.species.slice(0, SHOWCASE_LIMIT + 1)) store.addToShowcase(s.id);
+    expect(store.save.showcase).toHaveLength(SHOWCASE_LIMIT);
+    expect(store.addToShowcase(ds.species[SHOWCASE_LIMIT].id)).toMatch(/まで/);
+    expect(loadSave().showcase).toEqual(store.save.showcase); // persisted
+    // imports drop unowned / invalid entries
+    const n = normalizeSave({ v: 1, owned: { [a.id]: { c: 1, t: 1 } }, showcase: [a.id, a.id, 999999999, 'x'] });
+    expect(n.showcase).toEqual([a.id]);
   });
 
   it('rejects malformed imports without touching current data', () => {

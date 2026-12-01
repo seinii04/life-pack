@@ -9,6 +9,7 @@ import { RARITY_INFO } from '../game/rarity';
 import { GROUP_LABEL, GROUP_ORDER, pad } from '../game/labels';
 import { PICK_COST } from '../game/economy';
 import { shareCompletion } from '../share/share';
+import { CollectionTabs } from '../components/CollectionTabs';
 
 type OwnFilter = 'all' | 'owned' | 'unowned';
 type Sort = 'no' | 'rarity' | 'recent' | 'count';
@@ -104,6 +105,8 @@ export default function DexScreen() {
 
   return (
     <div className="px-4 pb-10 pt-5 md:px-8">
+      <CollectionTabs active="dex" />
+      <div className="h-4" />
       {/* completion header */}
       <section className="panel relative overflow-hidden rounded-3xl p-5 md:p-7">
         <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-gold/10 blur-3xl" />

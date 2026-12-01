@@ -16,6 +16,7 @@ const ShopScreen = lazy(() => import('./screens/ShopScreen'));
 const StatsScreen = lazy(() => import('./screens/StatsScreen'));
 const SettingsScreen = lazy(() => import('./screens/SettingsScreen'));
 const CreditsScreen = lazy(() => import('./screens/CreditsScreen'));
+const ShowcaseScreen = lazy(() => import('./screens/ShowcaseScreen'));
 const CardDetail = lazy(() => import('./screens/CardDetail'));
 
 const NAV: { route: Route; label: string; icon: string }[] = [
@@ -55,7 +56,7 @@ function Header() {
             <button
               key={n.route}
               onClick={() => ui.navigate(n.route)}
-              className={`rounded-full px-3.5 py-1.5 text-sm transition ${route === n.route ? 'bg-gold/15 text-gold-bright' : 'text-mist hover:text-parchment'}`}
+              className={`rounded-full px-3.5 py-1.5 text-sm transition ${(route === n.route || (n.route === 'dex' && route === 'showcase')) ? 'bg-gold/15 text-gold-bright' : 'text-mist hover:text-parchment'}`}
             >
               {n.label}
             </button>
@@ -98,7 +99,7 @@ function BottomNav() {
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t hairline bg-[rgba(18,66,47,.95)] pb-[var(--safe-b)] backdrop-blur-md md:hidden" aria-label="メイン">
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {NAV.map((n) => {
-          const active = route === n.route;
+          const active = route === n.route || (n.route === 'dex' && route === 'showcase');
           return (
             <button key={n.route} onClick={() => { play('tap'); ui.navigate(n.route); }} className={`relative flex h-14 flex-col items-center justify-center gap-0.5 text-[12.5px] ${active ? 'text-gold-bright' : 'text-mist'}`} aria-current={active ? 'page' : undefined}>
               {active && <motion.span layoutId="nav-dot" className="absolute top-0 h-0.5 w-8 rounded-full bg-gold-bright" />}
@@ -160,6 +161,7 @@ export default function App() {
                 {u.route === 'stats' && <StatsScreen />}
                 {u.route === 'settings' && <SettingsScreen />}
                 {u.route === 'credits' && <CreditsScreen />}
+                {u.route === 'showcase' && <ShowcaseScreen />}
               </motion.div>
             </AnimatePresence>
           </Suspense>

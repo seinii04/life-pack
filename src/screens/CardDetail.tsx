@@ -105,6 +105,22 @@ export default function CardDetail({ id }: { id: number }) {
               <span className={fav ? 'text-[#ff7a9a]' : ''}>♥</span> {fav ? 'お気に入り済み' : 'お気に入り'}
             </button>
             <button className="btn-gold rounded-full py-2.5 text-sm" onClick={() => shareCard(s)}>カードを共有</button>
+            {owned && (
+              <button
+                className="btn-dark col-span-2 rounded-full py-2.5 text-sm"
+                onClick={() => {
+                  if (g.inShowcase(id)) {
+                    store.removeFromShowcase(id);
+                    store.toast({ title: '飾り棚', body: `${s.ja}をケースから取り出しました`, tone: 'info' });
+                  } else {
+                    const err = store.addToShowcase(id);
+                    store.toast(err ? { title: '飾れません', body: err, tone: 'error' } : { title: '飾り棚', body: `${s.ja}をケースに入れて飾りました`, tone: 'info' });
+                  }
+                }}
+              >
+                {g.inShowcase(id) ? '🖼️ 飾り棚から外す' : '🖼️ ケースに入れて飾る'}
+              </button>
+            )}
           </div>
         </div>
 

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { PullResult } from './gameStore';
 
-export type Route = 'gacha' | 'dex' | 'achievements' | 'shop' | 'stats' | 'settings' | 'credits';
-const ROUTES: Route[] = ['gacha', 'dex', 'achievements', 'shop', 'stats', 'settings', 'credits'];
+export type Route = 'gacha' | 'dex' | 'showcase' | 'achievements' | 'shop' | 'stats' | 'settings' | 'credits';
+const ROUTES: Route[] = ['gacha', 'dex', 'showcase', 'achievements', 'shop', 'stats', 'settings', 'credits'];
 
 interface UiState {
   route: Route;

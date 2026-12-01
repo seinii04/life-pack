@@ -1,0 +1,54 @@
+(node:793) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[details] /v1/taxa/{ids} (ancestry, photos, wikipedia, conservation)
+  10/108
+  20/108
+  30/108
+  40/108
+  50/108
+  60/108
+  70/108
+  80/108
+  90/108
+  100/108
+  details fetched: 3238/3238
+  → saved stage-details.json
+  (details: 121s, http {"network":108,"cached":0,"retries":0,"failed":0})
+[regions] wild verifiable observation counts per region
+  africa: 1113 species observed
+  asia: 1883 species observed
+  europe: 1002 species observed
+  northAmerica: 1583 species observed
+  southAmerica: 933 species observed
+  oceania: 942 species observed
+  japan: 1266 species observed
+  antarctic: 73 species observed
+  arctic: 211 species observed
+  rainforest: 596 species observed
+  japan endemic: 168
+  → saved stage-regions.json
+  (regions: 436s, http {"network":504,"cached":0,"retries":0,"failed":0})
+[wikidata] quantities, habitat, sitelinks via SPARQL (P3151 = iNaturalist taxon ID)
+  batch done (244 matched so far)
+  batch done (487 matched so far)
+  batch done (728 matched so far)
+  batch done (970 matched so far)
+  batch done (1216 matched so far)
+  batch done (1455 matched so far)
+  batch done (1678 matched so far)
+  ! HTTP 502 https://query.wikidata.org/sparql — retry in 3000ms
+  batch done (1910 matched so far)
+  ! HTTP 429 https://query.wikidata.org/sparql — retry in 120000ms
+  batch done (2139 matched so far)
+  batch done (2374 matched so far)
+  batch done (2616 matched so far)
+  batch done (2858 matched so far)
+  batch done (3084 matched so far)
+  → saved stage-wikidata.json
+  (wikidata: 496s, http {"network":610,"cached":0,"retries":2,"failed":0})
+[wikipedia] ja extracts (intro + 生態/特徴/形態/分布 sections)
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&redir — retry in 45000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&redir — retry in 45000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&redir — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&redir — retry in 58000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&redir — retry in 58000ms

@@ -1,0 +1,19 @@
+(node:3640) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[wikidata] quantities, habitat, sitelinks via SPARQL (P3151 = iNaturalist taxon ID)
+  batch done (244 matched so far)
+  ! HTTP 502 https://query.wikidata.org/sparql — retry in 3000ms
+  batch done (487 matched so far)
+  batch done (728 matched so far)
+  batch done (970 matched so far)
+  batch done (1216 matched so far)
+  batch done (1455 matched so far)
+  batch done (1678 matched so far)
+  batch done (1910 matched so far)
+  batch done (2139 matched so far)
+  batch done (2374 matched so far)
+  batch done (2616 matched so far)
+  batch done (2858 matched so far)
+  batch done (3084 matched so far)
+  → saved stage-wikidata.json
+  (wikidata: 164s, http {"network":66,"cached":39,"retries":1,"failed":0})

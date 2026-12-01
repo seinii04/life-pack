@@ -1,0 +1,52 @@
+(node:3056) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[wikipedia] batched ja intros + sections, en intro fallback
+  ja titles: 1643
+  ja.wikipedia.org wikitext batch 5/33
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A6% — retry in 42000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A6% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%92% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%92% — retry in 48000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%AB% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%AB% — retry in 1000ms
+  ja.wikipedia.org wikitext batch 10/33
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%AA% — retry in 40000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%AA% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%AA% — retry in 48000ms
+  ja.wikipedia.org wikitext batch 15/33
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%92% — retry in 48000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%92% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%92% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A6% — retry in 48000ms
+  ja.wikipedia.org wikitext batch 20/33
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%A2% — retry in 48000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%B3% — retry in 1000ms
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%82%B3% — retry in 48000ms
+  ja.wikipedia.org wikitext batch 25/33
+  ! HTTP 429 https://ja.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=%E3%83%9F% — retry in 40000ms
+  ja.wikipedia.org wikitext batch 30/33
+  ja articles: 1643
+  en titles needed (fallback): 1212
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=White-tail — retry in 35000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Northern_h — retry in 52000ms
+  en.wikipedia.org wikitext batch 5/25
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Anaxyrus_f — retry in 52000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Colorado_R — retry in 56000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Colorado_R — retry in 1000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Pontia_pro — retry in 1000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Pontia_pro — retry in 1000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Pontia_pro — retry in 40000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Celastrina — retry in 56000ms
+  en.wikipedia.org wikitext batch 10/25
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Trochosa_r — retry in 52000ms
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Pocillopor — retry in 52000ms
+  en.wikipedia.org wikitext batch 15/25
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Hemiphract — retry in 40000ms
+  en.wikipedia.org wikitext batch 20/25
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Paralomis_ — retry in 44000ms
+  en.wikipedia.org wikitext batch 25/25
+  ! HTTP 429 https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=North_Isla — retry in 48000ms
+  en articles: 1212
+  articles: ja=1643, en-only=1212, none=383
+  → saved stage-wikipedia.json
+  (wikipedia: 1184s, http {"network":83,"cached":6,"retries":31,"failed":0})

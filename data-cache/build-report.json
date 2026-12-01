@@ -1,0 +1,52 @@
+{
+  "species": 2987,
+  "dropped": {
+    "noDetail": 0,
+    "noPhoto": 34,
+    "deepCap": 217
+  },
+  "rarity": {
+    "N": 1195,
+    "R": 866,
+    "SR": 508,
+    "SSR": 269,
+    "UR": 105,
+    "LR": 44
+  },
+  "groups": {
+    "mammals": 513,
+    "birds": 687,
+    "reptiles": 245,
+    "amphibians": 182,
+    "fish": 433,
+    "insects": 539,
+    "inverts": 388
+  },
+  "packs": {
+    "all": 2987,
+    "mammals": 513,
+    "birds": 687,
+    "reptiles": 245,
+    "amphibians": 182,
+    "fish": 433,
+    "insects": 539,
+    "inverts": 388,
+    "deepsea": 123,
+    "rainforest": 200,
+    "africa": 253,
+    "japan": 1010,
+    "polar": 59,
+    "rare": 96
+  },
+  "sets": 139,
+  "withJaWiki": 1611,
+  "withEnWikiOnly": 1101,
+  "withShortDesc": 1611,
+  "withLength": 36,
+  "withMass": 350,
+  "withLifespan": 328,
+  "withConservation": 2157,
+  "withRegion": 2886,
+  "japanEndemic": 161,
+  "notes": []
+}

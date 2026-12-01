@@ -1,0 +1,74 @@
+(node:739) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[resolve] scientific names → iNaturalist taxon IDs
+  unresolved: { groups: [], deep: [], sets: [], rare: [] }
+  → saved stage-resolve.json
+  (resolve: 5s, http {"network":5,"cached":184,"retries":0,"failed":0})
+[candidates]
+  global Mammalia: 240/240 (scanned 2000)
+  global Aves: 330/330 (scanned 2000)
+  global Reptilia: 140/140 (scanned 2000)
+  global Amphibia: 100/100 (scanned 2000)
+  global Actinopterygii: 170/170 (scanned 2000)
+  global Elasmobranchii: 50/50 (scanned 784)
+  global Insecta: 260/260 (scanned 2000)
+  global Arachnida: 50/50 (scanned 2000)
+  global Mollusca: 90/90 (scanned 2000)
+  global Malacostraca: 55/55 (scanned 2000)
+  global Cnidaria: 35/35 (scanned 2000)
+  global Echinodermata: 30/30 (scanned 1701)
+  global Myriapoda: 12/12 (scanned 2000)
+  japan/mammals: 45/45
+  japan/birds: 130/130
+  japan/reptiles: 30/30
+  japan/amphibians: 35/35
+  japan/fish: 90/90
+  japan/insects: 140/140
+  japan/inverts: 70/70
+  japanEndemic/mammals: 25/25
+  japanEndemic/birds: 15/15
+  japanEndemic/reptiles: 25/25
+  japanEndemic/amphibians: 30/30
+  japanEndemic/fish: 15/15
+  japanEndemic/insects: 40/40
+  japanEndemic/inverts: 15/15
+  africa/mammals: 70/70
+  africa/birds: 90/90
+  africa/reptiles: 35/35
+  africa/amphibians: 15/15
+  africa/fish: 15/15
+  africa/insects: 35/35
+  africa/inverts: 15/15
+  rainforest/mammals: 45/45
+  rainforest/birds: 70/70
+  rainforest/reptiles: 35/35
+  rainforest/amphibians: 35/35
+  rainforest/fish: 10/10
+  rainforest/insects: 50/50
+  rainforest/inverts: 15/15
+  polar/mammals: 30/30
+  polar/birds: 45/45
+  polar/fish: 12/12
+  polar/inverts: 12/12
+  polar/insects: 5/5
+  deep-sea chunk: 212
+  deep-sea chunk: 145
+  set Felidae: 45
+  set Ursidae: 8
+  set Spheniscidae: 18
+  set Selachii: 60
+  set Canidae: 39
+  set Hominidae: 6
+  set Cetacea: 50
+  set Strigiformes: 45
+  set Psittaciformes: 45
+  set Lucanidae: 30
+  set Dynastinae: 25
+  set Papilionidae: 45
+  set Testudines: 45
+  set Crocodylia: 20
+  set Primates: 60
+  set Octopoda: 20
+  total candidates with Japanese names: 3238
+  → saved stage-candidates.json
+  (candidates: 139s, http {"network":129,"cached":184,"retries":0,"failed":0})

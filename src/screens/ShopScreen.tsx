@@ -16,7 +16,7 @@ function Price({ cost, have }: { cost: number; have: number }) {
 function SectionTitle({ en, ja, sub }: { en: string; ja: string; sub?: string }) {
   return (
     <div className="mb-3 mt-8 first:mt-0">
-      <div className="font-display text-[11px] tracking-[.3em] text-gold">{en}</div>
+      <div className="font-display text-[13px] tracking-[.3em] text-gold">{en}</div>
       <h2 className="font-serif text-xl font-extrabold">{ja}</h2>
       {sub && <p className="text-xs text-mist">{sub}</p>}
     </div>
@@ -41,7 +41,7 @@ export default function ShopScreen() {
   const doSpecial = (d: SpecialDraw) => {
     const res = store.special(d.kind);
     if (typeof res === 'string') return fail(res);
-    ui.set({ opening: res });
+    ui.set({ opening: res, openingAuto: false });
   };
 
   const unlockPack = (p: PackMeta) => {
@@ -82,7 +82,7 @@ export default function ShopScreen() {
       ok: () => {
         const res = store.pick(s.id);
         if (typeof res === 'string') return fail(res);
-        ui.set({ opening: res });
+        ui.set({ opening: res, openingAuto: false });
       },
     });
   };
@@ -98,7 +98,7 @@ export default function ShopScreen() {
           <h1 className="font-serif text-2xl font-extrabold">ポイント交換所</h1>
           <p className="text-sm text-mist">所持 <b className="font-display text-xl text-gold-bright tabular-nums">{pts.toLocaleString()}</b> pt</p>
         </div>
-        <div className="w-full rounded-xl bg-black/30 p-3 text-[11px] leading-relaxed text-mist md:w-auto">
+        <div className="w-full rounded-xl bg-black/20 p-3 text-[13px] leading-relaxed text-mist md:w-auto">
           ポイントの貯め方：1回開封 <b className="text-parchment">+{EARN.pull}</b> ／ 新種発見 <b className="text-parchment">+{EARN.newSpecies}</b> ／ 重複 <b className="text-parchment">+{EARN.duplicate}</b> ／ 実績達成でボーナス
         </div>
       </section>
@@ -132,7 +132,7 @@ export default function ShopScreen() {
               <PackArt meta={p} hero={byId.get(p.hero)} locked={!un} className="w-12 flex-none" />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-serif text-sm font-bold">{p.name}</div>
-                <div className="text-[10.5px] text-mist">{p.kind === 'class' ? '分類パック' : '特別パック'}</div>
+                <div className="text-[12.5px] text-mist">{p.kind === 'class' ? '分類パック' : '特別パック'}</div>
                 {un ? (
                   <button className="mt-1 text-xs text-gold-bright" onClick={() => { store.selectPack(p.key); ui.navigate('gacha'); }}>開封する ›</button>
                 ) : (
@@ -160,12 +160,12 @@ export default function ShopScreen() {
                   {d.cost.toLocaleString()}pt
                 </button>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[13px]">
                 {empty ? (
                   <span className="text-mist">対象の生き物がいません（ポイントは消費されません）</span>
                 ) : (
                   RARITY_INFO.map((r, i) => pool.rates[i] > 0 && (
-                    <span key={r.key} className="rounded-full bg-black/30 px-2 py-0.5">
+                    <span key={r.key} className="rounded-full bg-black/20 px-2 py-0.5">
                       <b className="font-display" style={{ color: r.color }}>{r.key}</b> {(pool.rates[i] * 100).toFixed(2)}% <span className="text-mist">({pool.tiers[i].length}種)</span>
                     </span>
                   ))
@@ -179,7 +179,7 @@ export default function ShopScreen() {
       <SectionTitle en="NOMINATE" ja="指名交換" sub={`好きな生き物を名前で探して交換できます。必要ポイント：${RARITY_INFO.map((r, i) => `${r.key} ${PICK_COST[i]}`).join(' / ')}`} />
       <div className="panel rounded-2xl p-4">
         <div className="flex gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前・学名で検索（例：ペンギン）" className="flex-1 rounded-full border hairline bg-black/40 px-4 py-2.5 text-sm placeholder:text-mist/60 focus:border-gold/60 focus:outline-none" aria-label="指名交換の検索" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前・学名で検索（例：ペンギン）" className="flex-1 rounded-full border hairline bg-black/25 px-4 py-2.5 text-sm placeholder:text-mist/80 focus:border-gold/60 focus:outline-none" aria-label="指名交換の検索" />
           <button className="chip rounded-full px-3 text-xs" aria-pressed={onlyUnowned} onClick={() => setOnlyUnowned(!onlyUnowned)}>未所持のみ</button>
         </div>
         {dq && pickList.length === 0 && <p className="py-6 text-center text-sm text-mist">見つかりませんでした。収録されていない可能性があります。</p>}
@@ -188,8 +188,8 @@ export default function ShopScreen() {
             <li key={s.id} className="flex items-center gap-3 py-2">
               <img crossOrigin="anonymous" src={photoUrl(s.ph, s.px, 'square')} alt="" loading="lazy" className="h-11 w-11 rounded-lg object-cover" style={{ boxShadow: `0 0 0 1.5px ${RARITY_INFO[s.r].color}` }} />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-bold">{s.ja} <span className="font-display text-[11px]" style={{ color: RARITY_INFO[s.r].color }}>{RARITY_INFO[s.r].key}</span></div>
-                <div className="truncate text-[11px] text-mist">No.{pad(s.no)} · <i>{s.sci}</i> · {g.save.owned[s.id] ? `所持${g.save.owned[s.id].c}` : '未所持'}</div>
+                <div className="truncate text-sm font-bold">{s.ja} <span className="font-display text-[13px]" style={{ color: RARITY_INFO[s.r].color }}>{RARITY_INFO[s.r].key}</span></div>
+                <div className="truncate text-[13px] text-mist">No.{pad(s.no)} · <i>{s.sci}</i> · {g.save.owned[s.id] ? `所持${g.save.owned[s.id].c}` : '未所持'}</div>
               </div>
               <button className="btn-dark flex-none rounded-full px-3 py-1.5 text-xs" disabled={pts < PICK_COST[s.r]} onClick={() => doPick(s)}>
                 {PICK_COST[s.r]}pt

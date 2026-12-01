@@ -20,7 +20,7 @@ export function Toasts() {
               {t.tone === 'ach' ? '🏆' : t.tone === 'error' ? '!' : 'i'}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] tracking-widest text-gold">{t.title}</span>
+              <span className="block text-[13px] tracking-widest text-gold">{t.title}</span>
               <span className="block truncate font-serif text-[15px] text-parchment">{t.body}</span>
             </span>
             {t.pts ? <span className="font-display text-sm font-bold text-gold-bright">+{t.pts}pt</span> : null}

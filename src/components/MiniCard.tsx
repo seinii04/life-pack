@@ -17,7 +17,7 @@ export function MiniCard({ s, onClick, hidden = false }: { s: Species; onClick?:
         {!err && !hidden && <img crossOrigin="anonymous" src={photoUrl(s.ph, s.px, 'square')} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" onError={() => setErr(true)} />}
         <span className="absolute bottom-0 right-0 rounded-tl-md bg-black/70 px-1 font-display text-[8px] font-bold" style={{ color: r.color }}>{hidden ? '' : r.key}</span>
       </span>
-      <span className="w-full truncate text-center text-[10px] text-mist">{hidden ? '？？？' : s.ja}</span>
+      <span className="w-full truncate text-center text-[12px] text-mist">{hidden ? '？？？' : s.ja}</span>
     </button>
   );
 }

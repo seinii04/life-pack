@@ -10,7 +10,7 @@ import { GROUP_LABEL, LICENSE_LABEL, REGION_LABEL, pad } from '../game/labels';
 import { shareCard } from '../share/share';
 
 const RANK_JA: Record<string, string> = { kingdom: '界', phylum: '門', class: '綱', order: '目', family: '科', genus: '属' };
-const UNKNOWN = <span className="text-mist/60">不明</span>;
+const UNKNOWN = <span className="text-mist/80">不明</span>;
 
 function Row({ k, v }: { k: string; v: ReactNode }) {
   return (
@@ -23,19 +23,19 @@ function Row({ k, v }: { k: string; v: ReactNode }) {
 
 function Section({ title, children, note }: { title: string; children: ReactNode; note?: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-black/25 p-4">
+    <section className="rounded-2xl bg-black/15 p-4">
       <h3 className="mb-2 flex items-center gap-2 font-serif text-base font-bold text-gold-bright">
         <span className="h-px w-4 bg-gold/60" />
         {title}
       </h3>
       {children}
-      {note && <p className="mt-2 text-[11px] leading-relaxed text-mist/80">{note}</p>}
+      {note && <p className="mt-2 text-[13px] leading-relaxed text-mist/90">{note}</p>}
     </section>
   );
 }
 
 function Prose({ text, fallback = '不明' }: { text: string | null; fallback?: string }) {
-  return text ? <p className="text-sm leading-[1.85] text-parchment/95">{text}</p> : <p className="text-sm text-mist/60">{fallback}</p>;
+  return text ? <p className="text-sm leading-[1.85] text-parchment/95">{text}</p> : <p className="text-sm text-mist/80">{fallback}</p>;
 }
 
 export default function CardDetail({ id }: { id: number }) {
@@ -80,12 +80,12 @@ export default function CardDetail({ id }: { id: number }) {
   const lic = d ? LICENSE_LABEL[d.photo.license] : LICENSE_LABEL[s.lic];
 
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[rgba(2,7,5,.94)] backdrop-blur-md" role="dialog" aria-modal="true" aria-label={`${s.ja}の詳細`}>
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b hairline bg-[rgba(2,8,5,.85)] px-4 py-2.5 backdrop-blur">
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[rgba(20,70,50,.97)] backdrop-blur-md" role="dialog" aria-modal="true" aria-label={`${s.ja}の詳細`}>
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b hairline bg-[rgba(20,70,50,.92)] px-4 py-2.5 backdrop-blur">
         <button onClick={close} className="grid h-9 w-9 place-items-center rounded-full bg-white/5" aria-label="閉じる">✕</button>
         <div className="min-w-0 flex-1">
           <div className="truncate font-serif text-base font-bold">{s.ja}</div>
-          <div className="font-display text-[10px] tracking-widest text-mist">No.{pad(s.no)} · <span style={{ color: info.color }}>{info.key}</span></div>
+          <div className="font-display text-[12px] tracking-widest text-mist">No.{pad(s.no)} · <span style={{ color: info.color }}>{info.key}</span></div>
         </div>
         {list && list.length > 1 && idx >= 0 && (
           <>
@@ -124,7 +124,7 @@ export default function CardDetail({ id }: { id: number }) {
             </dl>
           </Section>
 
-          {detail === null && <div className="animate-pulse rounded-2xl bg-black/25 p-6 text-sm text-mist">図鑑データを読み込んでいます…</div>}
+          {detail === null && <div className="animate-pulse rounded-2xl bg-black/15 p-6 text-sm text-mist">図鑑データを読み込んでいます…</div>}
           {detail === 'error' && <div className="rounded-2xl bg-red-950/40 p-4 text-sm text-red-200">詳細データを読み込めませんでした。通信状況を確認してください。</div>}
 
           {d && (
@@ -156,7 +156,7 @@ export default function CardDetail({ id }: { id: number }) {
 
               <Section title="生息地域" note="iNaturalist の野生の観察記録（研究用・検証可能な記録）にもとづく地域です。実際の分布を網羅するものではありません。">
                 <div className="flex flex-wrap gap-1.5">
-                  {s.reg.length ? s.reg.map((r) => <span key={r} className="rounded-full border hairline px-2.5 py-1 text-xs">{REGION_LABEL[r]}</span>) : <span className="text-sm text-mist/60">不明</span>}
+                  {s.reg.length ? s.reg.map((r) => <span key={r} className="rounded-full border hairline px-2.5 py-1 text-xs">{REGION_LABEL[r]}</span>) : <span className="text-sm text-mist/80">不明</span>}
                   {s.je && <span className="rounded-full bg-[#d63a3a]/30 px-2.5 py-1 text-xs text-[#ffd9d9]">日本固有種</span>}
                 </div>
                 {d.obs.global !== null && <p className="mt-2 text-xs text-mist">世界の野生観察記録：<b className="text-parchment">{d.obs.global.toLocaleString()}</b> 件{d.obs.regions.japan ? ` · 日本：${d.obs.regions.japan.toLocaleString()} 件` : ''}</p>}

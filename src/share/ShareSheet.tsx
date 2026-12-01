@@ -11,7 +11,7 @@ export function ShareSheet() {
     <div className="relative z-[90]">
       <Modal title={`共有 — ${st.title}`} onClose={() => shareStore.set(null)}>
         <img src={st.url} alt="共有用画像のプレビュー" className="mx-auto max-h-[46vh] rounded-xl border hairline" />
-        <p className="mt-3 whitespace-pre-line rounded-xl bg-black/30 p-3 text-xs text-mist">{st.text}</p>
+        <p className="mt-3 whitespace-pre-line rounded-xl bg-black/20 p-3 text-xs text-mist">{st.text}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {canNative && (
             <button className="btn-gold col-span-2 rounded-full py-3 text-sm" onClick={() => nativeShare(st)}>
@@ -38,7 +38,7 @@ export function ShareSheet() {
             {copied ? 'コピーしました' : 'テキストをコピー'}
           </button>
         </div>
-        <p className="mt-3 text-[11px] leading-relaxed text-mist/80">X の投稿画面には画像を自動で添付できないため、「画像を保存」してから投稿に添付してください。スマートフォンでは「画像つきで共有」から直接投稿できます。</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-mist/90">X の投稿画面には画像を自動で添付できないため、「画像を保存」してから投稿に添付してください。スマートフォンでは「画像つきで共有」から直接投稿できます。</p>
       </Modal>
     </div>
   );

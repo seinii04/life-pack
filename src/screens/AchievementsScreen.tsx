@@ -42,7 +42,7 @@ export default function AchievementsScreen() {
         </div>
       </section>
 
-      <div className="sticky top-14 z-10 -mx-4 mt-4 space-y-2 bg-[rgba(3,12,8,.9)] px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky top-14 z-10 -mx-4 mt-4 space-y-2 bg-[rgba(18,66,47,.92)] px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {CATS.map((c) => (
             <button key={c} className="chip flex-none rounded-full px-3 py-1 text-xs" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>
@@ -72,7 +72,7 @@ function AchievementItem({ a, p, value, at, open, onToggle, byId, owned }: {
 }) {
   const achieved = !!at;
   return (
-    <li className={`rounded-2xl border p-4 transition ${achieved ? 'border-gold/50 bg-gradient-to-br from-[#2c2410]/80 to-[#0b160f]/90' : 'hairline bg-black/25'}`}>
+    <li className={`rounded-2xl border p-4 transition ${achieved ? 'border-gold/50 bg-gradient-to-br from-[#2c2410]/80 to-[#0b160f]/90' : 'hairline bg-black/15'}`}>
       <div className="flex items-start gap-3">
         <div className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-xl ${achieved ? 'bg-gradient-to-b from-gold-bright to-gold-deep' : 'bg-white/5 grayscale'}`}>
           {{ 発見: '🔭', 開封: '📦', レアリティ: '💎', 分類: '🧬', パック: '🗺', コレクション: '📚' }[a.cat]}
@@ -80,18 +80,18 @@ function AchievementItem({ a, p, value, at, open, onToggle, byId, owned }: {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h3 className={`font-serif text-[15px] font-bold leading-snug ${achieved ? 'text-gold-bright' : 'text-parchment'}`}>{a.title}</h3>
-            <span className={`flex-none rounded-full px-2 py-0.5 text-[11px] font-bold ${achieved ? 'bg-gold/20 text-gold-bright' : 'bg-white/5 text-mist'}`}>+{a.reward}pt</span>
+            <span className={`flex-none rounded-full px-2 py-0.5 text-[13px] font-bold ${achieved ? 'bg-gold/20 text-gold-bright' : 'bg-white/5 text-mist'}`}>+{a.reward}pt</span>
           </div>
           <p className="mt-0.5 text-xs text-mist">{a.desc}</p>
           <div className="mt-2 flex items-center gap-2">
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
               <span className="block h-full rounded-full bg-gradient-to-r from-gold-deep to-gold-bright" style={{ width: `${p * 100}%` }} />
             </span>
-            <span className="text-[11px] tabular-nums text-mist">{Math.min(value, a.target).toLocaleString()}/{a.target.toLocaleString()}</span>
+            <span className="text-[13px] tabular-nums text-mist">{Math.min(value, a.target).toLocaleString()}/{a.target.toLocaleString()}</span>
           </div>
-          {achieved && <p className="mt-1 text-[10.5px] text-gold/80">達成：{new Date(at!).toLocaleString('ja-JP')}</p>}
+          {achieved && <p className="mt-1 text-[12.5px] text-gold/80">達成：{new Date(at!).toLocaleString('ja-JP')}</p>}
           {a.ids && (
-            <button className="mt-2 text-[11px] text-gold underline-offset-2 hover:underline" onClick={onToggle}>
+            <button className="mt-2 text-[13px] text-gold underline-offset-2 hover:underline" onClick={onToggle}>
               {open ? '対象を閉じる ▴' : `対象の生き物を見る（${a.ids.length}種）▾`}
             </button>
           )}

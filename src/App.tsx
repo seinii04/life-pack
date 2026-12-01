@@ -41,13 +41,13 @@ function Header() {
   const owned = Object.keys(g.save.owned).length;
   const pct = total ? (owned / total) * 100 : 0;
   return (
-    <header className="sticky top-0 z-30 border-b hairline bg-[rgba(3,12,8,.82)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b hairline bg-[rgba(18,66,47,.88)] backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
         <button className="flex items-center gap-2" onClick={() => ui.navigate('gacha')} aria-label="ホーム">
           <Emblem size={30} />
           <span className="leading-none">
             <span className="block font-display text-[15px] font-black tracking-[.22em] gold-text">LIFE PACK</span>
-            <span className="block font-serif text-[10px] tracking-[.32em] text-mist">生き物図鑑ガチャ</span>
+            <span className="block font-serif text-[12px] tracking-[.32em] text-mist">生き物図鑑ガチャ</span>
           </span>
         </button>
         <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="メイン">
@@ -78,7 +78,7 @@ function Header() {
             className="flex items-center gap-1.5 rounded-full border border-gold/40 bg-gradient-to-b from-forest-800 to-forest-950 py-1 pl-1.5 pr-3"
             aria-label={`所持ポイント ${g.save.points}pt`}
           >
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-b from-gold-bright to-gold-deep text-[11px] font-black text-[#2a1c05]">P</span>
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-b from-gold-bright to-gold-deep text-[13px] font-black text-[#2a1c05]">P</span>
             <motion.span key={g.save.points} initial={{ y: -6, opacity: 0.3 }} animate={{ y: 0, opacity: 1 }} className="font-display text-sm font-bold tabular-nums text-gold-bright">
               {g.save.points.toLocaleString()}
             </motion.span>
@@ -95,12 +95,12 @@ function Header() {
 function BottomNav() {
   const { route } = useUi();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t hairline bg-[rgba(3,10,7,.92)] pb-[var(--safe-b)] backdrop-blur-md md:hidden" aria-label="メイン">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t hairline bg-[rgba(18,66,47,.95)] pb-[var(--safe-b)] backdrop-blur-md md:hidden" aria-label="メイン">
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {NAV.map((n) => {
           const active = route === n.route;
           return (
-            <button key={n.route} onClick={() => { play('tap'); ui.navigate(n.route); }} className={`relative flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] ${active ? 'text-gold-bright' : 'text-mist'}`} aria-current={active ? 'page' : undefined}>
+            <button key={n.route} onClick={() => { play('tap'); ui.navigate(n.route); }} className={`relative flex h-14 flex-col items-center justify-center gap-0.5 text-[12.5px] ${active ? 'text-gold-bright' : 'text-mist'}`} aria-current={active ? 'page' : undefined}>
               {active && <motion.span layoutId="nav-dot" className="absolute top-0 h-0.5 w-8 rounded-full bg-gold-bright" />}
               <Icon d={n.icon} className="h-[22px] w-[22px]" />
               {n.label}
@@ -146,7 +146,7 @@ export default function App() {
     <div className="min-h-full pb-[calc(56px+var(--safe-b))] md:pb-0">
       <div className="world-bg" />
       <Header />
-      <main className="mx-auto max-w-6xl">
+      <main className="mx-auto max-w-6xl overflow-x-clip">
         {!ready ? (
           <Loading error={error} />
         ) : (
@@ -165,7 +165,7 @@ export default function App() {
           </Suspense>
         )}
       </main>
-      {ready && u.opening && <OpeningOverlay result={u.opening} />}
+      {ready && u.opening && <OpeningOverlay key={u.opening.id} result={u.opening} auto={u.openingAuto} />}
       {ready && u.detailId !== null && (
         <div className="relative z-[70]">
           <Suspense fallback={null}>

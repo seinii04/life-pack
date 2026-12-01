@@ -51,7 +51,7 @@ export default function CreditsScreen() {
       <section className="mt-6">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-serif text-lg font-bold">写真クレジット（{ds.species.length.toLocaleString()}点）</h2>
-          <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="名前・撮影者で検索" className="w-48 rounded-full border hairline bg-black/40 px-3 py-1.5 text-xs" aria-label="クレジットを検索" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="名前・撮影者で検索" className="w-48 rounded-full border hairline bg-black/25 px-3 py-1.5 text-xs" aria-label="クレジットを検索" />
         </div>
         <p className="mt-1 text-xs text-mist">未発見の生き物の名前も含まれます。詳細な帰属表示は各カードの詳細画面にあります。</p>
         <ul className="mt-3 divide-y divide-white/5 text-xs">

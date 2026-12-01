@@ -7,6 +7,8 @@ const ROUTES: Route[] = ['gacha', 'dex', 'achievements', 'shop', 'stats', 'setti
 interface UiState {
   route: Route;
   opening: PullResult | null;
+  /** opened from the result screen's "again" button: skip the tap-to-open wait */
+  openingAuto: boolean;
   detailId: number | null;
   /** ordered ids for prev/next navigation in the detail view */
   detailList: number[] | null;
@@ -19,7 +21,7 @@ function routeFromHash(): Route {
   return ROUTES.includes(h) ? h : 'gacha';
 }
 
-let state: UiState = { route: routeFromHash(), opening: null, detailId: null, detailList: null, historyOpen: false, ratesOpen: false };
+let state: UiState = { route: routeFromHash(), opening: null, openingAuto: false, detailId: null, detailList: null, historyOpen: false, ratesOpen: false };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 

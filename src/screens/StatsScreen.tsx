@@ -8,9 +8,9 @@ import { MiniCard } from '../components/MiniCard';
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="panel rounded-2xl p-4">
-      <div className="text-[11px] tracking-wider text-mist">{label}</div>
+      <div className="text-[13px] tracking-wider text-mist">{label}</div>
       <div className="mt-1 font-display text-2xl font-black tabular-nums text-parchment">{value}</div>
-      {sub && <div className="text-[11px] text-mist">{sub}</div>}
+      {sub && <div className="text-[13px] text-mist">{sub}</div>}
     </div>
   );
 }
@@ -63,7 +63,7 @@ export default function StatsScreen() {
             );
           })}
         </div>
-        <p className="mt-3 text-[11px] text-mist">入手数には確定ガチャ・指名交換も含みます。</p>
+        <p className="mt-3 text-[13px] text-mist">入手数には確定ガチャ・指名交換も含みます。</p>
       </section>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -92,7 +92,7 @@ export default function StatsScreen() {
               ))}
             </ul>
           )}
-          <p className="mt-2 text-[11px] text-mist">直近{save.history.length}件の履歴から集計</p>
+          <p className="mt-2 text-[13px] text-mist">直近{save.history.length}件の履歴から集計</p>
         </section>
       </div>
 
@@ -103,7 +103,7 @@ export default function StatsScreen() {
             {most.map((s) => (
               <div key={s.id} className="text-center">
                 <MiniCard s={s} onClick={() => ui.openDetail(s.id, most.map((x) => x.id))} />
-                <div className="text-[11px] font-bold tabular-nums text-gold-bright">×{save.owned[s.id].c}</div>
+                <div className="text-[13px] font-bold tabular-nums text-gold-bright">×{save.owned[s.id].c}</div>
               </div>
             ))}
           </div>

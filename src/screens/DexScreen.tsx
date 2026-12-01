@@ -87,7 +87,7 @@ export default function DexScreen() {
   useLayoutEffect(() => {
     if (gridRef.current) setOffset(gridRef.current.getBoundingClientRect().top + window.scrollY);
   }, [width]);
-  const virt = useWindowVirtualizer({ count: rows, estimateSize: () => rowH, overscan: 3, scrollMargin: offset });
+  const virt = useWindowVirtualizer({ count: rows, estimateSize: () => rowH, overscan: 6, scrollMargin: offset });
   useEffect(() => virt.measure(), [rowH, virt]);
 
   const ids = useMemo(() => list.filter((s) => save.owned[s.id]).map((s) => s.id), [list, save.owned]);
@@ -118,7 +118,7 @@ export default function DexScreen() {
               <div className="absolute inset-0 grid place-items-center text-center">
                 <div>
                   <div className="font-display text-2xl font-black text-gold-bright">{pct.toFixed(1)}<small className="text-sm">%</small></div>
-                  <div className="text-[10px] text-mist">完成率</div>
+                  <div className="text-[12px] text-mist">完成率</div>
                 </div>
               </div>
             </div>
@@ -147,20 +147,20 @@ export default function DexScreen() {
       </section>
 
       {/* toolbar */}
-      <section className="sticky top-14 z-20 -mx-4 mt-4 space-y-2 bg-[rgba(3,12,8,.9)] px-4 py-3 backdrop-blur-md md:-mx-8 md:px-8">
+      <section className="sticky top-14 z-20 -mx-4 mt-4 space-y-2 bg-[rgba(18,66,47,.92)] px-4 py-3 backdrop-blur-md md:-mx-8 md:px-8">
         <div className="flex gap-2">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="名前・学名・科名で検索（例：ネコ科、Panthera）"
-              className="w-full rounded-full border hairline bg-black/40 py-2.5 pl-10 pr-9 text-sm text-parchment placeholder:text-mist/60 focus:border-gold/60 focus:outline-none"
+              className="w-full rounded-full border hairline bg-black/25 py-2.5 pl-10 pr-9 text-sm text-parchment placeholder:text-mist/80 focus:border-gold/60 focus:outline-none"
               aria-label="生き物を検索"
             />
             <svg viewBox="0 0 24 24" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mist" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
             {q && <button className="absolute right-3 top-1/2 -translate-y-1/2 text-mist" onClick={() => setQ('')} aria-label="検索をクリア">✕</button>}
           </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-full border hairline bg-black/40 px-3 text-xs text-parchment" aria-label="並べ替え">
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="w-[8.5em] flex-none rounded-full border hairline bg-black/25 px-3 text-xs text-parchment" aria-label="並べ替え">
             {(Object.keys(SORT_LABEL) as Sort[]).map((k) => <option key={k} value={k}>{SORT_LABEL[k]}</option>)}
           </select>
         </div>
@@ -173,7 +173,7 @@ export default function DexScreen() {
           <button className="chip flex-none rounded-full px-3 py-1 text-xs" aria-pressed={fav} onClick={() => setFav(!fav)}>♥ お気に入り</button>
           <span className="mx-1 w-px flex-none bg-white/10" />
           {RARITY_INFO.map((r, i) => (
-            <button key={r.key} className="chip flex-none rounded-full px-2.5 py-1 font-display text-[11px] font-bold" style={rar.includes(i) ? undefined : { color: r.color }} aria-pressed={rar.includes(i)} onClick={() => setRar(rar.includes(i) ? rar.filter((x) => x !== i) : [...rar, i])}>
+            <button key={r.key} className="chip flex-none rounded-full px-2.5 py-1 font-display text-[13px] font-bold" style={rar.includes(i) ? undefined : { color: r.color }} aria-pressed={rar.includes(i)} onClick={() => setRar(rar.includes(i) ? rar.filter((x) => x !== i) : [...rar, i])}>
               {r.key}
             </button>
           ))}
@@ -184,7 +184,7 @@ export default function DexScreen() {
             <button key={k} className="chip flex-none rounded-full px-3 py-1 text-xs" aria-pressed={group === k} onClick={() => setGroup(k)}>{GROUP_LABEL[k]}</button>
           ))}
         </div>
-        <div className="text-[11px] text-mist">{list.length.toLocaleString()} 件</div>
+        <div className="text-[13px] text-mist">{list.length.toLocaleString()} 件</div>
       </section>
 
       {/* virtualised grid */}
@@ -203,25 +203,25 @@ export default function DexScreen() {
                 <div key={s.id} className="relative">
                   {o ? (
                     <button className="block w-full transition hover:-translate-y-1" onClick={() => ui.openDetail(s.id, ids)} aria-label={`${s.ja}の詳細`}>
-                      <Card s={s} compact imgSize="small" />
+                      <Card s={s} compact imgSize="small" eager />
                     </button>
                   ) : (
                     <button className="block w-full" onClick={() => setLocked(s)} aria-label={`未発見 No.${s.no}`}>
                       <div className="lp-back">
-                        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[4.6cqw]" style={{ background: 'linear-gradient(160deg,#0b1f17,#030a07)', boxShadow: 'inset 0 0 0 1.5px rgba(216,183,101,.18)' }}>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[4.6cqw]" style={{ background: 'linear-gradient(160deg,#235a43,#143f2d)', boxShadow: 'inset 0 0 0 1.5px rgba(216,183,101,.18)' }}>
                           <span className="font-display text-[11cqw] font-black text-white/10">?</span>
-                          <span className="font-display text-[6cqw] text-mist/50">{pad(s.no)}</span>
-                          <span className="mt-1 text-[6cqw] text-mist/40">{GROUP_LABEL[s.g]}</span>
+                          <span className="font-display text-[6cqw] text-mist/75">{pad(s.no)}</span>
+                          <span className="mt-1 text-[6cqw] text-mist/70">{GROUP_LABEL[s.g]}</span>
                         </div>
                       </div>
                     </button>
                   )}
-                  <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[10.5px]">
-                    <span className={`truncate ${o ? 'text-parchment' : 'text-mist/50'}`}>{o || dq ? s.ja : '？？？'}</span>
+                  <div className="mt-1 flex items-center justify-between gap-1 px-0.5 text-[12.5px]">
+                    <span className={`truncate ${o ? 'text-parchment' : 'text-mist/75'}`}>{o || dq ? s.ja : '？？？'}</span>
                     {o && (
                       <span className="flex flex-none items-center gap-1">
                         {o.c > 1 && <span className="rounded bg-white/10 px-1 tabular-nums text-mist">×{o.c}</span>}
-                        <button onClick={() => store.toggleFavorite(s.id)} className={isFav ? 'text-[#ff7a9a]' : 'text-mist/40 hover:text-mist'} aria-label={isFav ? 'お気に入り解除' : 'お気に入り登録'}>♥</button>
+                        <button onClick={() => store.toggleFavorite(s.id)} className={isFav ? 'text-[#ff7a9a]' : 'text-mist/70 hover:text-mist'} aria-label={isFav ? 'お気に入り解除' : 'お気に入り登録'}>♥</button>
                       </span>
                     )}
                   </div>

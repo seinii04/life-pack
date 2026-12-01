@@ -72,6 +72,8 @@ try {
 
   // 10-pull
   await page.goto(`${BASE}#/gacha`);
+  await page.getByRole('button', { name: /パックを開封する/ }).waitFor();
+  await page.waitForTimeout(400);
   await page.getByRole('button', { name: '10連で引く' }).click({ force: true });
   await page.getByRole('button', { name: /スキップ/ }).click();
   const cards = await page.locator('.lp-card').count();
@@ -84,6 +86,8 @@ try {
 
   // dex search + detail
   await page.goto(`${BASE}#/dex`);
+  await page.waitForTimeout(500);
+  check('no horizontal scroll on dex (phone)', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
   await page.getByRole('textbox', { name: '生き物を検索' }).fill('Panthera');
   await page.waitForTimeout(400);
   const hits = await page.locator('main').getByText(/ライオン|トラ|ヒョウ|ジャガー|ユキヒョウ/).count();
@@ -91,7 +95,7 @@ try {
   await ctx.close();
 
   // ---------- image failure ----------
-  const { ctx: c2, page: p2 } = await newPage({ viewport: { width: 1280, height: 860 } });
+  const { ctx: c2, page: p2 } = await newPage({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
   await p2.route(/inaturalist-open-data/, (r) => r.abort());
   await p2.goto(BASE, { waitUntil: 'domcontentloaded' });
   await p2.getByRole('button', { name: /パックを開封する/ }).waitFor();
@@ -106,6 +110,7 @@ try {
   check('no console errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   check('unexpected failure', false, e.message);
+  for (const ctx of browser.contexts()) for (const pg of ctx.pages()) await pg.screenshot({ path: process.env.E2E_FAIL_SHOT ?? 'e2e-failure.png' }).catch(() => {});
 } finally {
   await browser.close();
 }

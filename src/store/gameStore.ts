@@ -17,6 +17,8 @@ export interface DrawnCard {
 }
 
 export interface PullResult {
+  /** unique per draw: remounts the opening overlay so every draw gets its own animation */
+  id: number;
   pack: PackKey;
   kind: DrawKind;
   cards: DrawnCard[];
@@ -37,6 +39,7 @@ class GameStore {
   private pools = new Map<PackKey, Pool>();
   private listeners = new Set<Listener>();
   private toastId = 0;
+  private pullSeq = 0;
   version = 0;
 
   subscribe = (l: Listener) => {
@@ -101,7 +104,7 @@ class GameStore {
     // achievements are announced by the opening overlay after the reveal (no spoilers)
     const achievements = this.checkAchievements(false, false);
     this.commit();
-    return { pack, kind, cards, points, achievements };
+    return { id: ++this.pullSeq, pack, kind, cards, points, achievements };
   }
 
   /** Normal pull(s) — always free. Each card also awards the +1 pull point. */
@@ -235,6 +238,12 @@ class GameStore {
     this.version++;
     this.listeners.forEach((l) => l());
     setTimeout(() => this.dismissToast(id), t.tone === 'ach' ? 4200 : 3000);
+  }
+  clearToasts() {
+    if (!this.toasts.length) return;
+    this.toasts = [];
+    this.version++;
+    this.listeners.forEach((l) => l());
   }
   dismissToast(id: number) {
     this.toasts = this.toasts.filter((t) => t.id !== id);

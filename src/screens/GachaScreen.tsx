@@ -46,7 +46,7 @@ export function GachaScreen() {
     if (!res) return;
     busy.current = true;
     setTimeout(() => (busy.current = false), 300);
-    ui.set({ opening: res });
+    ui.set({ opening: res, openingAuto: false });
   };
 
   const cycleAnim = () => {
@@ -78,8 +78,8 @@ export function GachaScreen() {
               aria-label={`${p.name}パック${unlocked ? '' : `（${p.cost}ptで解放）`}`}
             >
               <PackArt meta={p} hero={byId.get(p.hero)} locked={!unlocked} className="w-[42px] drop-shadow-lg" />
-              <span className={`w-full truncate text-center text-[10.5px] leading-tight ${active ? 'text-gold-bright' : 'text-mist'}`}>{p.name}</span>
-              {!unlocked && <span className="text-[10px] font-bold text-gold">{p.cost}pt</span>}
+              <span className={`w-full truncate text-center text-[12.5px] leading-tight ${active ? 'text-gold-bright' : 'text-mist'}`}>{p.name}</span>
+              {!unlocked && <span className="text-[12px] font-bold text-gold">{p.cost}pt</span>}
             </button>
           );
         })}
@@ -89,10 +89,10 @@ export function GachaScreen() {
         {/* the pack */}
         <div className="relative flex flex-col items-center">
           <div
-            className="pointer-events-none absolute left-1/2 top-[45%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl"
+            className="pointer-events-none absolute left-1/2 top-[45%] h-[min(420px,100vw)] w-[min(420px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl"
             style={{ background: `radial-gradient(circle, ${PACK_THEME[pack.key].c}88, transparent 65%)` }}
           />
-          <p className="relative mb-3 mt-1 text-center text-[12.5px] leading-relaxed text-mist">
+          <p className="relative mb-3 mt-1 text-center text-[14px] leading-relaxed text-mist">
             パックを開けると<b className="font-bold text-parchment">実在する生き物</b>のカードが出てくる。
             <br className="sm:hidden" />
             何回引いても<b className="font-bold text-gold-bright">無料</b>。
@@ -111,16 +111,16 @@ export function GachaScreen() {
             aria-label={`${pack.name}パックを開封する`}
           >
             <PackArt meta={pack} hero={hero} />
-            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] tracking-[.3em] text-gold/80">TAP TO OPEN</span>
+            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] tracking-[.3em] text-gold/80">TAP TO OPEN</span>
           </motion.button>
-          <div className="relative mt-11 flex w-full max-w-sm items-center gap-3 rounded-full border hairline bg-black/30 px-4 py-2 text-xs">
+          <div className="relative mt-11 flex w-full max-w-sm items-center gap-3 rounded-full border hairline bg-black/20 px-4 py-2 text-xs">
             <span className="whitespace-nowrap text-mist">{pack.name}パック</span>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
               <span className="block h-full rounded-full bg-gradient-to-r from-gold-deep to-gold-bright" style={{ width: `${(ownedInPack / Math.max(1, pool.size)) * 100}%` }} />
             </span>
             <span className="tabular-nums text-parchment">{ownedInPack} / {pool.size}種</span>
           </div>
-          <div className="relative mt-3 flex overflow-hidden rounded-full border hairline bg-black/30 text-xs text-mist">
+          <div className="relative mt-3 flex overflow-hidden rounded-full border hairline bg-black/20 text-xs text-mist">
             <button className="px-4 py-2 hover:text-parchment" onClick={() => ui.set({ ratesOpen: true })}>排出率</button>
             <span className="w-px bg-white/10" />
             <button className="px-4 py-2 hover:text-parchment" onClick={() => ui.set({ historyOpen: true })}>履歴</button>
@@ -139,13 +139,13 @@ export function GachaScreen() {
             <p className="mt-1 text-sm text-mist">{pack.desc}</p>
             <div className="mt-4 grid grid-cols-6 gap-1.5">
               {RARITY_INFO.map((r, i) => (
-                <div key={r.key} className="rounded-lg bg-black/30 px-1 py-1.5 text-center">
-                  <div className="font-display text-[11px] font-bold" style={{ color: r.color }}>{r.key}</div>
-                  <div className="text-[11px] tabular-nums text-parchment">{(pool.rates[i] * 100).toFixed(pool.rates[i] * 100 < 1 && pool.rates[i] > 0 ? 2 : 1)}%</div>
+                <div key={r.key} className="rounded-lg bg-black/20 px-1 py-1.5 text-center">
+                  <div className="font-display text-[13px] font-bold" style={{ color: r.color }}>{r.key}</div>
+                  <div className="text-[13px] tabular-nums text-parchment">{(pool.rates[i] * 100).toFixed(pool.rates[i] * 100 < 1 && pool.rates[i] > 0 ? 2 : 1)}%</div>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-mist/80">収録条件：{pack.basis}</p>
+            <p className="mt-3 text-[13px] leading-relaxed text-mist/90">収録条件：{pack.basis}</p>
           </div>
           {/* desktop draw buttons */}
           <div className="hidden md:block">
@@ -168,7 +168,7 @@ export function GachaScreen() {
       </div>
 
       {/* mobile dock */}
-      <div className="fixed inset-x-0 bottom-[calc(56px+var(--safe-b))] z-20 bg-gradient-to-t from-[rgba(2,8,5,.95)] via-[rgba(2,8,5,.8)] to-transparent px-4 pb-3 pt-6 md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(56px+var(--safe-b))] z-20 bg-gradient-to-t from-[rgba(18,66,47,.97)] via-[rgba(18,66,47,.82)] to-transparent px-4 pb-3 pt-6 md:hidden">
         <DrawButtons onPull={doPull} />
       </div>
 
@@ -210,7 +210,7 @@ function DrawButtons({ onPull }: { onPull: (n: 1 | 10) => void }) {
   return (
     <div className="mx-auto flex max-w-lg items-stretch gap-2">
       <button onClick={() => onPull(1)} className="btn-gold flex-1 rounded-full py-3.5 font-serif text-lg tracking-wider">
-        1回引く <span className="ml-1 align-middle text-[11px] font-sans font-bold opacity-70">無料</span>
+        1回引く <span className="ml-1 align-middle text-[13px] font-sans font-bold opacity-70">無料</span>
       </button>
       <button
         onClick={() => onPull(10)}
@@ -218,9 +218,9 @@ function DrawButtons({ onPull }: { onPull: (n: 1 | 10) => void }) {
         aria-label={g.save.multi10 ? '10連で引く' : `10連は${COST.multi10}ptで解放`}
       >
         <span className="block font-serif text-base font-bold">{g.save.multi10 ? '10連' : '🔒10連'}</span>
-        <span className="block text-[10px] opacity-80">{g.save.multi10 ? '無料' : `${COST.multi10}pt`}</span>
+        <span className="block text-[12px] opacity-80">{g.save.multi10 ? '無料' : `${COST.multi10}pt`}</span>
       </button>
-      <button onClick={() => ui.navigate('shop')} className="btn-dark w-[78px] rounded-full text-[11px] leading-tight">
+      <button onClick={() => ui.navigate('shop')} className="btn-dark w-[78px] rounded-full text-[13px] leading-tight">
         ポイント<br />で引く
       </button>
     </div>
@@ -236,7 +236,7 @@ function RatesModal({ packKey }: { packKey: PackKey }) {
         はじめにレアリティを下の確率で決め、そのレアリティの生き物から1種類を等確率で選びます。このパックに存在しないレアリティがある場合は、残りのレアリティの基本確率の比率で配分し直した実際の確率を表示しています。
       </p>
       <table className="mt-4 w-full text-sm">
-        <thead className="text-left text-[11px] text-mist">
+        <thead className="text-left text-[13px] text-mist">
           <tr><th className="py-1">レアリティ</th><th className="text-right">確率</th><th className="text-right">収録数</th><th className="text-right">1種あたり</th></tr>
         </thead>
         <tbody>
@@ -250,7 +250,7 @@ function RatesModal({ packKey }: { packKey: PackKey }) {
           ))}
         </tbody>
       </table>
-      <div className="mt-4 rounded-xl bg-black/30 p-3 text-[11px] leading-relaxed text-mist">
+      <div className="mt-4 rounded-xl bg-black/20 p-3 text-[13px] leading-relaxed text-mist">
         <b className="text-parchment">レアリティについて：</b>{g.ds!.meta.rarityMethod}
         <br />レアリティはゲーム独自の評価で、生き物の価値や絶滅の危険度を表すものではありません。
       </div>
@@ -268,8 +268,8 @@ function HistoryModal() {
       {g.save.history.length === 0 && <p className="py-8 text-center text-sm text-mist">まだ履歴はありません。</p>}
       <ul className="space-y-3">
         {g.save.history.map((h, i) => (
-          <li key={i} className="rounded-xl bg-black/25 p-3">
-            <div className="mb-2 flex items-center gap-2 text-[11px] text-mist">
+          <li key={i} className="rounded-xl bg-black/15 p-3">
+            <div className="mb-2 flex items-center gap-2 text-[13px] text-mist">
               <span>{new Date(h.t).toLocaleString('ja-JP')}</span>
               <span className="rounded-full bg-white/5 px-2">{PACK_LABEL[h.pack]}</span>
               <span className="rounded-full bg-white/5 px-2">{KIND_LABEL[h.kind] ?? h.kind}</span>
@@ -282,9 +282,9 @@ function HistoryModal() {
                 const r = RARITY_INFO[s.r];
                 return (
                   <button key={j} onClick={() => ui.openDetail(id)} className="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs" style={{ borderColor: `${r.color}88` }}>
-                    <b className="font-display text-[10px]" style={{ color: r.color }}>{r.key}</b>
+                    <b className="font-display text-[12px]" style={{ color: r.color }}>{r.key}</b>
                     {s.ja}
-                    {h.newIds.includes(id) && <span className="text-[9px] font-black text-gold-bright">NEW</span>}
+                    {h.newIds.includes(id) && <span className="text-[11px] font-black text-gold-bright">NEW</span>}
                   </button>
                 );
               })}

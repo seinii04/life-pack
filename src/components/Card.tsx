@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { Species } from '../data/types';
 import { RARITY_INFO } from '../game/rarity';
 import { GROUP_LABEL, REGION_LABEL, licenseShort, pad, photoUrl } from '../game/labels';
@@ -28,6 +28,17 @@ export const SPARKLES = Array.from({ length: 9 }, (_, i) => ({
 function CardImpl({ s, compact = false, tilt = false, className = '', imgSize = 'medium', eager = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [imgState, setImgState] = useState<'loading' | 'ok' | 'error'>('loading');
+  // progressive: a "large" card first shows the (usually cached) medium photo, then swaps in the large one
+  const progressive = imgSize === 'large';
+  const [hiRes, setHiRes] = useState(false);
+  useEffect(() => {
+    if (!progressive || imgState !== 'ok' || hiRes) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => setHiRes(true);
+    img.src = photoUrl(s.ph, s.px, 'large');
+  }, [progressive, imgState, hiRes, s.ph, s.px]);
+  const src = photoUrl(s.ph, s.px, progressive ? (hiRes ? 'large' : 'medium') : imgSize);
   const info = RARITY_INFO[s.r];
   const regions = useMemo(() => s.reg.map((r) => REGION_LABEL[r]).join('・'), [s.reg]);
   const tax = [s.cls, s.ord, s.fam].filter(Boolean).join(' · ');
@@ -66,12 +77,13 @@ function CardImpl({ s, compact = false, tilt = false, className = '', imgSize = 
             <span className={`lp-card__name ${nameClass(s.ja, compact)}`}>{s.ja}</span>
             <span className="lp-card__rar">{info.key}</span>
           </div>
-          <div className="lp-card__photo">
+          <div className={`lp-card__photo ${imgState === 'loading' ? 'is-loading' : ''}`}>
             {imgState !== 'error' && (
               <img crossOrigin="anonymous"
-                src={photoUrl(s.ph, s.px, imgSize)}
+                src={src}
                 alt={s.ja}
                 loading={eager ? 'eager' : 'lazy'}
+                fetchPriority={eager ? 'high' : 'auto'}
                 decoding="async"
                 draggable={false}
                 style={{ opacity: imgState === 'ok' ? 1 : 0 }}
@@ -123,7 +135,7 @@ export function CardBack({ glow, className = '' }: { glow?: string; className?: 
     <div className={`lp-back ${className}`}>
       <div
         className="lp-back__face"
-        style={glow ? { boxShadow: `0 0 8cqw ${glow}, 0 1.5cqw 5cqw rgba(0,0,0,.6), inset 0 0 0 1.6cqw #0a2018, inset 0 0 0 2cqw rgba(216,183,101,.75), inset 0 0 0 2.6cqw #0a2018, inset 0 0 0 2.9cqw rgba(216,183,101,.35)` } : undefined}
+        style={glow ? { boxShadow: `0 0 8cqw ${glow}, 0 1.5cqw 5cqw rgba(0,0,0,.6), inset 0 0 0 1.6cqw #164a35, inset 0 0 0 2cqw rgba(216,183,101,.75), inset 0 0 0 2.6cqw #164a35, inset 0 0 0 2.9cqw rgba(216,183,101,.35)` } : undefined}
       >
         <div className="lp-back__sub">生き物図鑑</div>
         <div className="lp-back__emblem">

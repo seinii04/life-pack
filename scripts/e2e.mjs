@@ -51,6 +51,19 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   check('points survive reload', (await points(page)) === p1);
 
+  // locked pack preview: tapping a locked tab shows it faded with a lock + unlock button, no draw
+  const pulls0 = await page.evaluate(() => JSON.parse(localStorage.getItem('lifepack.save')).stats.pulls);
+  await page.getByRole('button', { name: /^深海生物パック（\d+ptで解放）$/ }).click();
+  await page.getByRole('button', { name: /^深海生物パック（未解放・\d+ptで解放）$/ }).waitFor();
+  check('locked pack can be previewed with lock', await page.getByRole('button', { name: /ptで解放する$/ }).first().isVisible());
+  await page.getByRole('button', { name: /^深海生物パック（未解放/ }).click({ force: true });
+  await page.getByRole('button', { name: '解放する', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'やめる' }).click();
+  const pulls1 = await page.evaluate(() => JSON.parse(localStorage.getItem('lifepack.save')).stats.pulls);
+  check('tapping a locked pack does not draw', pulls1 === pulls0);
+  await page.getByRole('button', { name: /^全生き物パック$/ }).click();
+  await page.getByRole('button', { name: '全生き物パックを開封する' }).waitFor();
+
   // skip works
   await page.getByRole('button', { name: /パックを開封する/ }).click({ force: true });
   await page.getByRole('button', { name: /スキップ/ }).click();

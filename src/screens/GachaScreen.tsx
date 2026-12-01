@@ -22,7 +22,10 @@ export function GachaScreen() {
   const [pressed, setPressed] = useState(false);
   const busy = useRef(false);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const pack = ds.packs.find((p) => p.key === g.save.selectedPack) ?? ds.packs[0];
+  // a locked pack can be previewed (faded, with a lock) without being selectable for draws
+  const [viewKey, setViewKey] = useState<PackKey | null>(null);
+  const pack = ds.packs.find((p) => p.key === (viewKey ?? g.save.selectedPack)) ?? ds.packs[0];
+  const locked = !g.isUnlocked(pack.key);
   const byId = useMemo(() => new Map(ds.species.map((s) => [s.id, s])), [ds]);
   const hero = byId.get(pack.hero);
   const pool = g.pool(pack.key);
@@ -38,6 +41,10 @@ export function GachaScreen() {
 
   const doPull = (count: 1 | 10) => {
     if (busy.current || u.opening) return;
+    if (locked) {
+      setUnlockTarget(pack);
+      return;
+    }
     if (count === 10 && !g.save.multi10) {
       ui.navigate('shop');
       return;
@@ -70,8 +77,10 @@ export function GachaScreen() {
               key={p.key}
               onClick={() => {
                 play('tap');
-                if (unlocked) store.selectPack(p.key);
-                else setUnlockTarget(p);
+                if (unlocked) {
+                  store.selectPack(p.key);
+                  setViewKey(null);
+                } else setViewKey(p.key);
               }}
               className={`group relative flex w-[64px] flex-none snap-start flex-col items-center gap-1 rounded-xl p-1.5 transition ${active ? 'bg-gold/15 ring-1 ring-gold/60' : 'hover:bg-white/5'}`}
               aria-pressed={active}
@@ -106,12 +115,22 @@ export function GachaScreen() {
             onPointerDown={() => setPressed(true)}
             onPointerUp={() => setPressed(false)}
             onPointerLeave={() => setPressed(false)}
-            onClick={() => doPull(1)}
+            onClick={() => (locked ? setUnlockTarget(pack) : doPull(1))}
             className="relative w-[clamp(140px,calc((100dvh-530px)*0.625),250px)] drop-shadow-[0_30px_40px_rgba(0,0,0,.6)] md:w-[290px]"
-            aria-label={`${pack.name}パックを開封する`}
+            aria-label={locked ? `${pack.name}パック（未解放・${pack.cost}ptで解放）` : `${pack.name}パックを開封する`}
           >
-            <PackArt meta={pack} hero={hero} />
-            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] tracking-[.3em] text-gold/80">TAP TO OPEN</span>
+            <PackArt meta={pack} hero={hero} style={locked ? { opacity: 0.5, filter: 'grayscale(.45) brightness(.9)' } : undefined} />
+            {locked && (
+              <span className="pointer-events-none absolute inset-0 grid place-items-center">
+                <span className="grid aspect-square w-[40%] max-w-[120px] place-items-center rounded-full border-2 border-gold/70 bg-[rgba(10,40,28,.5)] shadow-[0_8px_30px_rgba(0,0,0,.35)]">
+                  <span className="flex flex-col items-center leading-tight">
+                    <svg viewBox="0 0 24 24" className="h-8 w-8 text-gold-bright md:h-10 md:w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><circle cx="12" cy="16" r="1.4" fill="currentColor" /></svg>
+                    <span className="mt-1 font-display text-base font-bold text-gold-bright md:text-lg">{pack.cost}pt</span>
+                  </span>
+                </span>
+              </span>
+            )}
+            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] tracking-[.3em] text-gold/80">{locked ? 'TAP TO UNLOCK' : 'TAP TO OPEN'}</span>
           </motion.button>
           <div className="relative mt-11 flex w-full max-w-sm items-center gap-3 rounded-full border hairline bg-black/20 px-4 py-2 text-xs">
             <span className="whitespace-nowrap text-mist">{pack.name}パック</span>
@@ -135,7 +154,10 @@ export function GachaScreen() {
         <div className="space-y-4">
           <div className="panel rounded-2xl p-5">
             <div className="font-display text-xs tracking-[.3em] text-gold">{pack.sub}</div>
-            <h1 className="font-serif text-2xl font-extrabold">{pack.name}パック</h1>
+            <h1 className="flex items-center gap-2 font-serif text-2xl font-extrabold">
+              {pack.name}パック
+              {locked && <span className="rounded-full border border-gold/50 bg-black/20 px-2.5 py-0.5 font-sans text-xs font-bold text-gold-bright">🔒 未解放</span>}
+            </h1>
             <p className="mt-1 text-sm text-mist">{pack.desc}</p>
             <div className="mt-4 grid grid-cols-6 gap-1.5">
               {RARITY_INFO.map((r, i) => (
@@ -149,7 +171,7 @@ export function GachaScreen() {
           </div>
           {/* desktop draw buttons */}
           <div className="hidden md:block">
-            <DrawButtons onPull={doPull} />
+            {locked ? <UnlockButton cost={pack.cost} onClick={() => setUnlockTarget(pack)} /> : <DrawButtons onPull={doPull} />}
           </div>
           {recent.length > 0 && (
             <div className="panel rounded-2xl p-4">
@@ -169,7 +191,7 @@ export function GachaScreen() {
 
       {/* mobile dock */}
       <div className="fixed inset-x-0 bottom-[calc(56px+var(--safe-b))] z-20 bg-gradient-to-t from-[rgba(18,66,47,.97)] via-[rgba(18,66,47,.82)] to-transparent px-4 pb-3 pt-6 md:hidden">
-        <DrawButtons onPull={doPull} />
+        {locked ? <UnlockButton cost={pack.cost} onClick={() => setUnlockTarget(pack)} /> : <DrawButtons onPull={doPull} />}
       </div>
 
       {unlockTarget && (
@@ -192,6 +214,7 @@ export function GachaScreen() {
             const err = store.unlockPack(unlockTarget.key as PackKey);
             if (err) store.toast({ title: 'エラー', body: err, tone: 'error' });
             else {
+              setViewKey(null);
               play('unlock');
               store.toast({ title: 'パック解放', body: `${unlockTarget.name}パックを解放しました`, tone: 'info' });
             }
@@ -201,6 +224,19 @@ export function GachaScreen() {
       )}
       {u.ratesOpen && <RatesModal packKey={pack.key} />}
       {u.historyOpen && <HistoryModal />}
+    </div>
+  );
+}
+
+function UnlockButton({ cost, onClick }: { cost: number; onClick: () => void }) {
+  const g = useGame();
+  const short = cost - g.save.points;
+  return (
+    <div className="mx-auto flex max-w-lg flex-col items-stretch gap-1">
+      <button onClick={onClick} className={`${short > 0 ? 'btn-dark' : 'btn-gold'} rounded-full py-3.5 font-serif text-lg tracking-wider`}>
+        🔒 {cost}ptで解放する
+      </button>
+      <p className="text-center text-xs text-mist">{short > 0 ? `あと${short}pt（パックを開けると貯まります）` : '解放すると、ずっと無料で開封できます'}</p>
     </div>
   );
 }

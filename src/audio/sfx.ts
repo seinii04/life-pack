@@ -10,20 +10,93 @@ export function configureSfx(on: boolean, vol: number) {
   enabled = on;
   volume = vol;
   if (master) master.gain.value = vol * 0.5;
+  if (!on) silentEl?.pause();
+  else if (unlocked) void silentEl?.play().catch(() => {});
+}
+
+function create() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = volume * 0.5;
+  master.connect(ctx.destination);
+  return ctx;
 }
 
 function ac() {
   if (!enabled) return null;
-  if (!ctx) {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = volume * 0.5;
-    master.connect(ctx.destination);
+  const c = create();
+  if (!c) return null;
+  // iOS can leave the context "interrupted" (e.g. after a call or app switch)
+  if (c.state !== 'running') void c.resume().catch(() => {});
+  return c;
+}
+
+/* ---------------------------------------------------------------------------
+ * Mobile audio unlock
+ *  - Mobile browsers only start Web Audio inside a user gesture, so the context is
+ *    created/resumed on the first touch/click and a silent buffer is played.
+ *  - iPhone mutes Web Audio while the ringer switch is on silent. Declaring the page's
+ *    audio as "playback" (Audio Session API, iOS 17+) or playing an HTML <audio>
+ *    element (older iOS) moves it to the media channel so sounds play like a video would.
+ * ------------------------------------------------------------------------- */
+let unlocked = false;
+let silentEl: HTMLAudioElement | null = null;
+
+function silentWavUrl() {
+  // 0.1 s of 8 kHz mono silence
+  const n = 800;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const w = (o: number, t: string) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+
+function unlock() {
+  if (!enabled) return;
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  try { if (nav.audioSession) nav.audioSession.type = 'playback'; } catch { /* unsupported */ }
+  const c = create();
+  if (!c) return;
+  void c.resume().catch(() => {});
+  // a one-sample silent buffer started inside the gesture fully unlocks older WebKit
+  const b = c.createBuffer(1, 1, 22050);
+  const src = c.createBufferSource();
+  src.buffer = b;
+  src.connect(c.destination);
+  src.start(0);
+  if (!nav.audioSession && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
+    // older iOS: an HTML media element playing in the gesture switches to the media channel
+    silentEl ??= Object.assign(new Audio(silentWavUrl()), { loop: true, volume: 0.01 });
+    silentEl.setAttribute('playsinline', '');
+    void silentEl.play().catch(() => {});
   }
-  if (ctx.state === 'suspended') void ctx.resume();
-  return ctx;
+  if (c.state === 'running') unlocked = true;
+}
+
+/** Call once at startup: unlocks audio on the first user interaction and resumes after background. */
+export function initAudio() {
+  // diagnostics (used by the browser test): current AudioContext state
+  (window as unknown as { __lifepackAudioState?: () => string }).__lifepackAudioState = () => ctx?.state ?? 'none';
+  const handler = () => {
+    unlock();
+    if (unlocked) for (const e of EVENTS) window.removeEventListener(e, handler, true);
+  };
+  const EVENTS = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+  for (const e of EVENTS) window.addEventListener(e, handler, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running' && enabled) void ctx.resume().catch(() => {});
+    if (silentEl) {
+      if (document.visibilityState === 'hidden') silentEl.pause();
+      else if (enabled && unlocked) void silentEl.play().catch(() => {});
+    }
+  });
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', gain = 0.3, slideTo?: number) {

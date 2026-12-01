@@ -15,7 +15,8 @@ const check = (name, ok, info = '') => {
   console.log(`${ok ? '✓' : '✗'} ${name}${info ? ` — ${info}` : ''}`);
 };
 
-const browser = await chromium.launch({ proxy });
+// gesture-required autoplay = how mobile browsers behave
+const browser = await chromium.launch({ proxy, args: ['--autoplay-policy=user-gesture-required'] });
 const errors = [];
 async function newPage(opts = {}) {
   const ctx = await browser.newContext(opts);
@@ -38,6 +39,7 @@ try {
   // single pull, full animation
   await page.getByRole('button', { name: /パックを開封する/ }).click({ force: true });
   await page.getByText('タップして開封').waitFor();
+  check('sound is enabled after the first tap (mobile autoplay policy)', (await page.evaluate(() => window.__lifepackAudioState?.())) === 'running');
   await page.mouse.click(195, 420);
   await page.getByText('タップしてめくる').waitFor({ timeout: 6000 });
   await page.mouse.click(195, 420);
